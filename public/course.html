@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course - EduVerse</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <style>
+        .lesson-item { display: flex; align-items: center; padding: 1rem; border-bottom: 1px solid #e5e7eb; cursor: pointer; transition: background 0.2s; }
+        .dark .lesson-item { border-color: #374151; }
+        .lesson-item:hover { background: #f9fafb; }
+        .dark .lesson-item:hover { background: #1f2937; }
+        .lesson-item.completed { background: rgba(16, 185, 129, 0.05); }
+        .lesson-item.locked { opacity: 0.6; cursor: not-allowed; }
+        .video-container { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 0.75rem; background: #000; }
+        .video-container iframe, .video-container video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        .tab-btn { padding: 0.75rem 1.5rem; font-weight: 500; border-bottom: 2px solid transparent; color: #6b7280; transition: all 0.2s; }
+        .tab-btn:hover { color: #6366f1; }
+        .tab-btn.active { color: #6366f1; border-color: #6366f1; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <a href="/" class="flex items-center space-x-2">
+                    <span class="text-2xl">🎓</span>
+                    <span class="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">EduVerse</span>
+                </a>
+                <div class="flex items-center space-x-4">
+                    <button id="themeToggle" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800">
+                        <i class="bi bi-sun-fill dark:hidden"></i>
+                        <i class="bi bi-moon-fill hidden dark:inline"></i>
+                    </button>
+                    <a href="/dashboard" class="btn-secondary btn-sm">Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Course Header -->
+    <section class="bg-gradient-to-br from-indigo-900 to-purple-900 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2">
+                    <nav class="text-sm mb-4">
+                        <a href="/" class="text-indigo-200 hover:text-white">Home</a>
+                        <span class="mx-2">/</span>
+                        <a href="/courses" class="text-indigo-200 hover:text-white">Courses</a>
+                        <span class="mx-2">/</span>
+                        <span id="breadcrumbCategory">Category</span>
+                    </nav>
+                    <h1 id="courseTitle" class="text-3xl md:text-4xl font-bold mb-4">Loading...</h1>
+                    <p id="courseDescription" class="text-lg text-indigo-100 mb-6"></p>
+                    <div class="flex flex-wrap items-center gap-4 text-sm">
+                        <div class="flex items-center">
+                            <img id="instructorAvatar" src="/images/default-avatar.svg" class="w-10 h-10 rounded-full mr-2">
+                            <div>
+                                <div class="text-indigo-200">Created by</div>
+                                <div id="instructorName" class="font-semibold">Instructor</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <i class="bi bi-star-fill text-yellow-400"></i>
+                            <span id="courseRating" class="font-semibold">0.0</span>
+                            <span class="text-indigo-200">(<span id="reviewCount">0</span> reviews)</span>
+                        </div>
+                        <div class="flex items-center gap-1 text-indigo-200">
+                            <i class="bi bi-people"></i>
+                            <span id="enrollmentCount">0</span> students
+                        </div>
+                        <div class="flex items-center gap-1 text-indigo-200">
+                            <i class="bi bi-clock"></i>
+                            <span id="courseDuration">0</span> hours
+                        </div>
+                    </div>
+                </div>
+                <div class="lg:col-span-1">
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 text-gray-900 dark:text-white shadow-xl">
+                        <div id="previewContainer" class="video-container mb-4">
+                            <img id="courseThumbnail" src="/images/course-placeholder.svg" class="w-full h-full object-cover">
+                        </div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <span id="coursePrice" class="text-3xl font-bold text-indigo-600">Free</span>
+                                <span id="originalPrice" class="text-lg text-gray-400 line-through ml-2 hidden"></span>
+                            </div>
+                            <span id="difficultyBadge" class="badge beginner">Beginner</span>
+                        </div>
+                        <button id="enrollBtn" onclick="enrollCourse()" class="btn-primary w-full mb-3">
+                            <i class="bi bi-play-circle mr-2"></i>Enroll Now
+                        </button>
+                        <div id="enrolledActions" class="hidden">
+                            <button onclick="continueLearning()" class="btn-primary w-full mb-3">
+                                <i class="bi bi-play-fill mr-2"></i>Continue Learning
+                            </button>
+                            <div class="mb-3">
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span>Progress</span>
+                                    <span id="progressPercent">0%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div id="progressFill" class="progress-bar-fill" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="space-y-3 text-sm">
+                            <div class="flex items-center gap-2"><i class="bi bi-collection-play text-indigo-600"></i><span id="lessonCount">0</span> lessons</div>
+                            <div class="flex items-center gap-2"><i class="bi bi-phone text-indigo-600"></i>Access on mobile</div>
+                            <div class="flex items-center gap-2"><i class="bi bi-infinity text-indigo-600"></i>Lifetime access</div>
+                            <div class="flex items-center gap-2"><i class="bi bi-award text-indigo-600"></i>Certificate of completion</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Course Content -->
+    <section class="py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2">
+                    <!-- Tabs -->
+                    <div class="border-b border-gray-200 dark:border-gray-700 mb-6">
+                        <div class="flex overflow-x-auto">
+                            <button class="tab-btn active" data-tab="overview">Overview</button>
+                            <button class="tab-btn" data-tab="curriculum">Curriculum</button>
+                            <button class="tab-btn" data-tab="reviews">Reviews</button>
+                            <button class="tab-btn" data-tab="instructor">Instructor</button>
+                        </div>
+                    </div>
+
+                    <!-- Overview Tab -->
+                    <div id="overview" class="tab-content active">
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 mb-6">
+                            <h3 class="text-xl font-semibold mb-4">What you'll learn</h3>
+                            <ul id="learningOutcomes" class="grid md:grid-cols-2 gap-3"></ul>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 mb-6">
+                            <h3 class="text-xl font-semibold mb-4">Requirements</h3>
+                            <ul id="requirements" class="space-y-2"></ul>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6">
+                            <h3 class="text-xl font-semibold mb-4">Description</h3>
+                            <div id="fullDescription" class="prose dark:prose-invert max-w-none"></div>
+                        </div>
+                    </div>
+
+                    <!-- Curriculum Tab -->
+                    <div id="curriculum" class="tab-content">
+                        <div class="bg-white dark:bg-gray-800 rounded-xl overflow-hidden">
+                            <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
+                                <h3 class="font-semibold">Course Content</h3>
+                                <span class="text-sm text-gray-500"><span id="totalLessons">0</span> lessons • <span id="totalDuration">0</span> hours</span>
+                            </div>
+                            <div id="lessonsList"></div>
+                        </div>
+                    </div>
+
+                    <!-- Reviews Tab -->
+                    <div id="reviews" class="tab-content">
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 mb-6">
+                            <div class="flex items-center gap-6 mb-6">
+                                <div class="text-center">
+                                    <div id="avgRating" class="text-5xl font-bold text-indigo-600">0.0</div>
+                                    <div class="flex text-yellow-400 justify-center my-1" id="avgStars"></div>
+                                    <div class="text-sm text-gray-500"><span id="totalReviews">0</span> reviews</div>
+                                </div>
+                                <div class="flex-1" id="ratingBars"></div>
+                            </div>
+                        </div>
+                        <div id="reviewsList" class="space-y-4"></div>
+                        <div id="writeReview" class="hidden bg-white dark:bg-gray-800 rounded-xl p-6 mt-6">
+                            <h4 class="font-semibold mb-4">Write a Review</h4>
+                            <div class="flex gap-2 mb-4" id="ratingInput">
+                                <button onclick="setRating(1)" class="text-2xl text-gray-300 hover:text-yellow-400"><i class="bi bi-star-fill"></i></button>
+                                <button onclick="setRating(2)" class="text-2xl text-gray-300 hover:text-yellow-400"><i class="bi bi-star-fill"></i></button>
+                                <button onclick="setRating(3)" class="text-2xl text-gray-300 hover:text-yellow-400"><i class="bi bi-star-fill"></i></button>
+                                <button onclick="setRating(4)" class="text-2xl text-gray-300 hover:text-yellow-400"><i class="bi bi-star-fill"></i></button>
+                                <button onclick="setRating(5)" class="text-2xl text-gray-300 hover:text-yellow-400"><i class="bi bi-star-fill"></i></button>
+                            </div>
+                            <textarea id="reviewComment" class="form-input mb-4" rows="4" placeholder="Share your experience..."></textarea>
+                            <button onclick="submitReview()" class="btn-primary">Submit Review</button>
+                        </div>
+                    </div>
+
+                    <!-- Instructor Tab -->
+                    <div id="instructor" class="tab-content">
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6">
+                            <div class="flex items-start gap-4">
+                                <img id="instructorAvatarLg" src="/images/default-avatar.svg" class="w-24 h-24 rounded-full">
+                                <div>
+                                    <h3 id="instructorNameLg" class="text-xl font-semibold"></h3>
+                                    <p class="text-indigo-600 mb-2">Instructor</p>
+                                    <div class="flex gap-4 text-sm text-gray-500 mb-4">
+                                        <span><i class="bi bi-star-fill text-yellow-400 mr-1"></i><span id="instructorRating">0.0</span> Rating</span>
+                                        <span><i class="bi bi-people mr-1"></i><span id="instructorStudents">0</span> Students</span>
+                                        <span><i class="bi bi-play-circle mr-1"></i><span id="instructorCourses">0</span> Courses</span>
+                                    </div>
+                                    <p id="instructorBio" class="text-gray-600 dark:text-gray-400"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 sticky top-24">
+                        <h3 class="font-semibold mb-4">Related Courses</h3>
+                        <div id="relatedCourses" class="space-y-4"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Lesson Modal -->
+    <div id="lessonModal" class="modal hidden">
+        <div class="modal-backdrop" onclick="closeLessonModal()"></div>
+        <div class="modal-content max-w-4xl">
+            <button onclick="closeLessonModal()" class="modal-close">&times;</button>
+            <h2 id="lessonTitle" class="text-xl font-bold mb-4"></h2>
+            <div id="lessonVideo" class="video-container mb-4"></div>
+            <div id="lessonContent" class="prose dark:prose-invert max-w-none mb-4"></div>
+            <div class="flex justify-between">
+                <button id="prevLessonBtn" onclick="prevLesson()" class="btn-secondary"><i class="bi bi-arrow-left mr-2"></i>Previous</button>
+                <button id="completeLessonBtn" onclick="completeLesson()" class="btn-primary"><i class="bi bi-check-circle mr-2"></i>Mark Complete</button>
+                <button id="nextLessonBtn" onclick="nextLesson()" class="btn-secondary">Next<i class="bi bi-arrow-right ml-2"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-4 right-4 z-50 hidden">
+        <div class="bg-gray-900 text-white px-6 py-3 rounded-lg shadow-lg flex items-center space-x-3">
+            <i id="toastIcon" class="bi bi-check-circle text-green-400"></i>
+            <span id="toastMessage"></span>
+        </div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/course.js"></script>
+</body>
+</html>

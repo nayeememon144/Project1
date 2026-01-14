@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leaderboard - EduVerse</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body class="bg-gray-50 dark:bg-gray-900">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <a href="/" class="flex items-center space-x-2">
+                <span class="text-2xl">🎓</span>
+                <span class="text-xl font-bold text-white">EduVerse</span>
+            </a>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/dashboard" class="sidebar-link"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+            <a href="/dashboard/courses" class="sidebar-link"><i class="bi bi-book"></i><span>My Courses</span></a>
+            <a href="/dashboard/quizzes" class="sidebar-link"><i class="bi bi-question-circle"></i><span>Quizzes & Exams</span></a>
+            <a href="/dashboard/certificates" class="sidebar-link"><i class="bi bi-award"></i><span>Certificates</span></a>
+            <a href="/dashboard/roadmaps" class="sidebar-link"><i class="bi bi-map"></i><span>Career Roadmaps</span></a>
+            <a href="/leaderboard" class="sidebar-link active"><i class="bi bi-trophy"></i><span>Leaderboard</span></a>
+            <hr class="sidebar-divider">
+            <a href="/settings" class="sidebar-link"><i class="bi bi-gear"></i><span>Settings</span></a>
+            <button onclick="logout()" class="sidebar-link text-red-400"><i class="bi bi-box-arrow-right"></i><span>Log Out</span></button>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="topbar">
+            <button id="sidebarToggle" class="lg:hidden p-2"><i class="bi bi-list text-2xl"></i></button>
+            <h1 class="text-xl font-semibold text-gray-900 dark:text-white ml-4">Leaderboard</h1>
+            <div class="flex-1"></div>
+            <button id="themeToggle" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800">
+                <i class="bi bi-sun-fill dark:hidden"></i>
+                <i class="bi bi-moon-fill hidden dark:inline"></i>
+            </button>
+        </header>
+
+        <div class="p-6">
+            <!-- Your Rank Card -->
+            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl p-6 text-white mb-8">
+                <div class="grid md:grid-cols-4 gap-6 items-center">
+                    <div class="text-center md:border-r border-white/20">
+                        <div class="text-5xl font-bold" id="myRank">#-</div>
+                        <div class="text-indigo-200">Your Rank</div>
+                    </div>
+                    <div class="text-center md:border-r border-white/20">
+                        <div class="text-3xl font-bold" id="myPoints">0</div>
+                        <div class="text-indigo-200">Total Points</div>
+                    </div>
+                    <div class="text-center md:border-r border-white/20">
+                        <div class="text-3xl font-bold" id="myCourses">0</div>
+                        <div class="text-indigo-200">Courses Completed</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold" id="myStreak">0</div>
+                        <div class="text-indigo-200">Day Streak 🔥</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex gap-2 mb-6">
+                <button class="tab-btn active px-6 py-2 rounded-full bg-indigo-600 text-white" data-tab="all">All Time</button>
+                <button class="tab-btn px-6 py-2 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300" data-tab="weekly">This Week</button>
+            </div>
+
+            <!-- Top 3 Podium -->
+            <div class="grid md:grid-cols-3 gap-4 mb-8">
+                <!-- 2nd Place -->
+                <div id="rank2Card" class="bg-white dark:bg-gray-800 rounded-2xl p-6 text-center order-1 md:order-1 transform md:translate-y-8">
+                    <div class="w-16 h-16 mx-auto bg-gray-200 rounded-full mb-3 flex items-center justify-center text-3xl">🥈</div>
+                    <img id="rank2Avatar" src="/images/default-avatar.svg" class="w-20 h-20 rounded-full mx-auto border-4 border-gray-300 mb-3">
+                    <h3 id="rank2Name" class="font-bold text-lg">-</h3>
+                    <p id="rank2Points" class="text-2xl font-bold text-gray-600 dark:text-gray-400">0 pts</p>
+                </div>
+                <!-- 1st Place -->
+                <div id="rank1Card" class="bg-gradient-to-br from-yellow-100 to-yellow-50 dark:from-yellow-900/30 dark:to-yellow-800/20 rounded-2xl p-6 text-center order-0 md:order-2 border-2 border-yellow-400">
+                    <div class="w-20 h-20 mx-auto bg-yellow-400 rounded-full mb-3 flex items-center justify-center text-4xl">👑</div>
+                    <img id="rank1Avatar" src="/images/default-avatar.svg" class="w-24 h-24 rounded-full mx-auto border-4 border-yellow-400 mb-3">
+                    <h3 id="rank1Name" class="font-bold text-xl">-</h3>
+                    <p id="rank1Points" class="text-3xl font-bold text-yellow-600">0 pts</p>
+                </div>
+                <!-- 3rd Place -->
+                <div id="rank3Card" class="bg-white dark:bg-gray-800 rounded-2xl p-6 text-center order-2 md:order-3 transform md:translate-y-12">
+                    <div class="w-16 h-16 mx-auto bg-orange-200 rounded-full mb-3 flex items-center justify-center text-3xl">🥉</div>
+                    <img id="rank3Avatar" src="/images/default-avatar.svg" class="w-20 h-20 rounded-full mx-auto border-4 border-orange-400 mb-3">
+                    <h3 id="rank3Name" class="font-bold text-lg">-</h3>
+                    <p id="rank3Points" class="text-2xl font-bold text-orange-600">0 pts</p>
+                </div>
+            </div>
+
+            <!-- Full Leaderboard -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-sm">
+                <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+                    <h2 class="font-semibold text-lg">Full Rankings</h2>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50 dark:bg-gray-700">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600 dark:text-gray-300">Rank</th>
+                                <th class="px-6 py-3 text-left text-sm font-semibold text-gray-600 dark:text-gray-300">Student</th>
+                                <th class="px-6 py-3 text-center text-sm font-semibold text-gray-600 dark:text-gray-300">Points</th>
+                                <th class="px-6 py-3 text-center text-sm font-semibold text-gray-600 dark:text-gray-300">Courses</th>
+                                <th class="px-6 py-3 text-center text-sm font-semibold text-gray-600 dark:text-gray-300">Quizzes</th>
+                                <th class="px-6 py-3 text-center text-sm font-semibold text-gray-600 dark:text-gray-300">Streak</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboardTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="sidebarOverlay" class="sidebar-overlay hidden"></div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            initSidebar();
+            initTheme();
+            initTabs();
+            loadLeaderboard();
+            loadMyStats();
+        });
+
+        function initSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const toggle = document.getElementById('sidebarToggle');
+            const overlay = document.getElementById('sidebarOverlay');
+            toggle?.addEventListener('click', () => { sidebar.classList.toggle('open'); overlay.classList.toggle('hidden'); });
+            overlay?.addEventListener('click', () => { sidebar.classList.remove('open'); overlay.classList.add('hidden'); });
+        }
+
+        function initTheme() {
+            if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+            document.getElementById('themeToggle')?.addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+                localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+            });
+        }
+
+        function initTabs() {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.tab-btn').forEach(b => {
+                        b.classList.remove('bg-indigo-600', 'text-white');
+                        b.classList.add('bg-gray-200', 'dark:bg-gray-700', 'text-gray-700', 'dark:text-gray-300');
+                    });
+                    btn.classList.remove('bg-gray-200', 'dark:bg-gray-700', 'text-gray-700', 'dark:text-gray-300');
+                    btn.classList.add('bg-indigo-600', 'text-white');
+                    loadLeaderboard(btn.dataset.tab === 'weekly');
+                });
+            });
+        }
+
+        async function loadMyStats() {
+            try {
+                const response = await api.request('/users/rank');
+                const stats = response.data.stats;
+                if (stats) {
+                    document.getElementById('myRank').textContent = '#' + (stats.rank || '-');
+                    document.getElementById('myPoints').textContent = stats.total_points || 0;
+                    document.getElementById('myCourses').textContent = stats.courses_completed || 0;
+                    document.getElementById('myStreak').textContent = stats.current_streak || 0;
+                }
+            } catch (e) { console.log('Not logged in'); }
+        }
+
+        async function loadLeaderboard(weekly = false) {
+            try {
+                const response = weekly 
+                    ? await api.getWeeklyLeaderboard()
+                    : await api.getLeaderboard(50);
+                const leaderboard = response.data.leaderboard;
+
+                // Top 3 Podium
+                if (leaderboard[0]) {
+                    document.getElementById('rank1Name').textContent = `${leaderboard[0].first_name} ${leaderboard[0].last_name}`;
+                    document.getElementById('rank1Points').textContent = `${leaderboard[0].total_points} pts`;
+                    if (leaderboard[0].avatar_url) document.getElementById('rank1Avatar').src = leaderboard[0].avatar_url;
+                }
+                if (leaderboard[1]) {
+                    document.getElementById('rank2Name').textContent = `${leaderboard[1].first_name} ${leaderboard[1].last_name}`;
+                    document.getElementById('rank2Points').textContent = `${leaderboard[1].total_points} pts`;
+                    if (leaderboard[1].avatar_url) document.getElementById('rank2Avatar').src = leaderboard[1].avatar_url;
+                }
+                if (leaderboard[2]) {
+                    document.getElementById('rank3Name').textContent = `${leaderboard[2].first_name} ${leaderboard[2].last_name}`;
+                    document.getElementById('rank3Points').textContent = `${leaderboard[2].total_points} pts`;
+                    if (leaderboard[2].avatar_url) document.getElementById('rank3Avatar').src = leaderboard[2].avatar_url;
+                }
+
+                // Full table
+                const table = document.getElementById('leaderboardTable');
+                table.innerHTML = leaderboard.map((user, index) => `
+                    <tr class="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 ${user.user_id === parseInt(localStorage.getItem('userId')) ? 'bg-indigo-50 dark:bg-indigo-900/20' : ''}">
+                        <td class="px-6 py-4">
+                            <span class="font-bold ${index < 3 ? 'text-xl' : ''} ${index === 0 ? 'text-yellow-500' : index === 1 ? 'text-gray-400' : index === 2 ? 'text-orange-500' : 'text-gray-600 dark:text-gray-400'}">
+                                ${index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '#' + (index + 1)}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <img src="${user.avatar_url || '/images/default-avatar.svg'}" class="w-10 h-10 rounded-full">
+                                <span class="font-medium text-gray-900 dark:text-white">${user.first_name} ${user.last_name}</span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-center font-bold text-indigo-600">${user.total_points}</td>
+                        <td class="px-6 py-4 text-center text-gray-600 dark:text-gray-400">${user.courses_completed || 0}</td>
+                        <td class="px-6 py-4 text-center text-gray-600 dark:text-gray-400">${user.quizzes_completed || 0}</td>
+                        <td class="px-6 py-4 text-center">
+                            <span class="inline-flex items-center gap-1">
+                                ${user.current_streak || 0} <span class="text-orange-500">🔥</span>
+                            </span>
+                        </td>
+                    </tr>
+                `).join('') || '<tr><td colspan="6" class="px-6 py-8 text-center text-gray-500">No data available</td></tr>';
+            } catch (error) {
+                console.error('Failed to load leaderboard:', error);
+            }
+        }
+    </script>
+</body>
+</html>

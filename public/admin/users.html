@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management - EduVerse Admin</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body class="bg-gray-50 dark:bg-gray-900">
+    <aside id="sidebar" class="sidebar" style="background: linear-gradient(180deg, #1f2937 0%, #111827 100%);">
+        <div class="sidebar-header">
+            <a href="/" class="flex items-center space-x-2">
+                <span class="text-2xl">🎓</span>
+                <span class="text-xl font-bold text-white">EduVerse Admin</span>
+            </a>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/admin" class="sidebar-link"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+            <a href="/admin/users" class="sidebar-link active"><i class="bi bi-people"></i><span>Users</span></a>
+            <a href="/admin/courses" class="sidebar-link"><i class="bi bi-collection-play"></i><span>Courses</span></a>
+            <a href="/admin/pending" class="sidebar-link"><i class="bi bi-clock-history"></i><span>Pending Approval</span></a>
+            <a href="/admin/categories" class="sidebar-link"><i class="bi bi-tags"></i><span>Categories</span></a>
+            <a href="/admin/analytics" class="sidebar-link"><i class="bi bi-graph-up"></i><span>Analytics</span></a>
+            <a href="/admin/notifications" class="sidebar-link"><i class="bi bi-bell"></i><span>Notifications</span></a>
+            <hr class="sidebar-divider">
+            <button onclick="logout()" class="sidebar-link text-red-400"><i class="bi bi-box-arrow-right"></i><span>Log Out</span></button>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <button id="sidebarToggle" class="lg:hidden p-2"><i class="bi bi-list text-2xl"></i></button>
+            <h1 class="text-xl font-semibold text-gray-900 dark:text-white ml-4">User Management</h1>
+            <div class="flex-1"></div>
+            <button id="themeToggle" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800">
+                <i class="bi bi-sun-fill dark:hidden"></i><i class="bi bi-moon-fill hidden dark:inline"></i>
+            </button>
+        </header>
+
+        <div class="p-6">
+            <!-- Filters -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl p-4 mb-6 flex flex-wrap gap-4 items-center">
+                <div class="flex-1 min-w-[200px]">
+                    <input type="text" id="searchInput" placeholder="Search users..." class="form-input">
+                </div>
+                <select id="roleFilter" class="form-input w-auto">
+                    <option value="">All Roles</option>
+                    <option value="student">Students</option>
+                    <option value="instructor">Instructors</option>
+                    <option value="admin">Admins</option>
+                </select>
+                <select id="statusFilter" class="form-input w-auto">
+                    <option value="">All Status</option>
+                    <option value="true">Active</option>
+                    <option value="false">Inactive</option>
+                </select>
+                <button onclick="exportUsers()" class="btn-secondary btn-sm"><i class="bi bi-download mr-1"></i>Export</button>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-4">
+                    <div class="text-2xl font-bold text-blue-600" id="totalUsers">0</div>
+                    <div class="text-sm text-gray-500">Total Users</div>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-4">
+                    <div class="text-2xl font-bold text-green-600" id="activeUsers">0</div>
+                    <div class="text-sm text-gray-500">Active Users</div>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-4">
+                    <div class="text-2xl font-bold text-purple-600" id="newUsersWeek">0</div>
+                    <div class="text-sm text-gray-500">New This Week</div>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-4">
+                    <div class="text-2xl font-bold text-orange-600" id="instructorCount">0</div>
+                    <div class="text-sm text-gray-500">Instructors</div>
+                </div>
+            </div>
+
+            <!-- Users Table -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50 dark:bg-gray-700">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-sm font-semibold">User</th>
+                                <th class="px-6 py-3 text-left text-sm font-semibold">Email</th>
+                                <th class="px-6 py-3 text-center text-sm font-semibold">Role</th>
+                                <th class="px-6 py-3 text-center text-sm font-semibold">Status</th>
+                                <th class="px-6 py-3 text-center text-sm font-semibold">Joined</th>
+                                <th class="px-6 py-3 text-center text-sm font-semibold">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTable"></tbody>
+                    </table>
+                </div>
+                <div id="pagination" class="p-4 border-t border-gray-200 dark:border-gray-700 flex justify-between items-center">
+                    <div id="pageInfo" class="text-sm text-gray-500"></div>
+                    <div id="pageButtons" class="flex gap-2"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- User Detail Modal -->
+    <div id="userModal" class="modal hidden">
+        <div class="modal-backdrop" onclick="closeUserModal()"></div>
+        <div class="modal-content max-w-2xl">
+            <button onclick="closeUserModal()" class="modal-close">&times;</button>
+            <div id="userModalContent"></div>
+        </div>
+    </div>
+
+    <div id="sidebarOverlay" class="sidebar-overlay hidden"></div>
+    <div id="toast" class="fixed bottom-4 right-4 z-50 hidden">
+        <div class="bg-gray-900 text-white px-6 py-3 rounded-lg shadow-lg"><span id="toastMessage"></span></div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        let users = [];
+        let currentPage = 1;
+        let totalPages = 1;
+        let filters = { role: '', is_active: '', search: '' };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAdmin();
+            initSidebar();
+            initTheme();
+            loadUsers();
+            initFilters();
+        });
+
+        function checkAdmin() {
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            if (user.role !== 'admin') window.location.href = '/';
+        }
+
+        function initSidebar() {
+            document.getElementById('sidebarToggle')?.addEventListener('click', () => {
+                document.getElementById('sidebar').classList.toggle('open');
+                document.getElementById('sidebarOverlay').classList.toggle('hidden');
+            });
+        }
+
+        function initTheme() {
+            if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+            document.getElementById('themeToggle')?.addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+                localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+            });
+        }
+
+        function initFilters() {
+            let timeout;
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => { filters.search = e.target.value; currentPage = 1; loadUsers(); }, 500);
+            });
+            document.getElementById('roleFilter').addEventListener('change', (e) => { filters.role = e.target.value; currentPage = 1; loadUsers(); });
+            document.getElementById('statusFilter').addEventListener('change', (e) => { filters.is_active = e.target.value; currentPage = 1; loadUsers(); });
+        }
+
+        async function loadUsers() {
+            try {
+                const params = { page: currentPage, limit: 20, ...filters };
+                Object.keys(params).forEach(k => !params[k] && delete params[k]);
+                
+                const response = await api.getAdminUsers(params);
+                users = response.data.users;
+                totalPages = response.data.totalPages;
+                
+                document.getElementById('totalUsers').textContent = response.data.total;
+                renderUsers();
+                renderPagination();
+            } catch (error) {
+                showToast('Failed to load users', 'error');
+            }
+        }
+
+        function renderUsers() {
+            const tbody = document.getElementById('usersTable');
+            tbody.innerHTML = users.map(user => `
+                <tr class="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-3">
+                            <img src="${user.avatar_url || '/images/default-avatar.svg'}" class="w-10 h-10 rounded-full">
+                            <div>
+                                <div class="font-medium">${user.first_name} ${user.last_name}</div>
+                                <div class="text-sm text-gray-500">ID: ${user.id}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-gray-600 dark:text-gray-400">${user.email}</td>
+                    <td class="px-6 py-4 text-center">
+                        <span class="badge ${user.role === 'admin' ? 'badge-danger' : user.role === 'instructor' ? 'badge-primary' : 'badge-success'}">${user.role}</span>
+                    </td>
+                    <td class="px-6 py-4 text-center">
+                        <span class="inline-flex items-center gap-1 ${user.is_active ? 'text-green-600' : 'text-red-600'}">
+                            <i class="bi bi-circle-fill text-xs"></i>${user.is_active ? 'Active' : 'Inactive'}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-center text-gray-500">${new Date(user.created_at).toLocaleDateString()}</td>
+                    <td class="px-6 py-4 text-center">
+                        <div class="flex justify-center gap-2">
+                            <button onclick="viewUser(${user.id})" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-600 rounded" title="View"><i class="bi bi-eye"></i></button>
+                            <button onclick="toggleUserStatus(${user.id}, ${!user.is_active})" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-600 rounded" title="${user.is_active ? 'Deactivate' : 'Activate'}">
+                                <i class="bi bi-${user.is_active ? 'pause' : 'play'}-circle"></i>
+                            </button>
+                            <button onclick="deleteUser(${user.id})" class="p-2 hover:bg-red-100 text-red-500 rounded" title="Delete"><i class="bi bi-trash"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('') || '<tr><td colspan="6" class="px-6 py-8 text-center text-gray-500">No users found</td></tr>';
+        }
+
+        function renderPagination() {
+            document.getElementById('pageInfo').textContent = `Page ${currentPage} of ${totalPages}`;
+            document.getElementById('pageButtons').innerHTML = `
+                <button onclick="goToPage(${currentPage - 1})" class="btn-secondary btn-sm" ${currentPage === 1 ? 'disabled' : ''}><i class="bi bi-chevron-left"></i></button>
+                <button onclick="goToPage(${currentPage + 1})" class="btn-secondary btn-sm" ${currentPage === totalPages ? 'disabled' : ''}><i class="bi bi-chevron-right"></i></button>
+            `;
+        }
+
+        function goToPage(page) {
+            if (page < 1 || page > totalPages) return;
+            currentPage = page;
+            loadUsers();
+        }
+
+        async function viewUser(userId) {
+            try {
+                const response = await api.request(`/admin/users/${userId}`);
+                const { user, stats } = response.data;
+                
+                document.getElementById('userModalContent').innerHTML = `
+                    <div class="flex items-center gap-4 mb-6">
+                        <img src="${user.avatar_url || '/images/default-avatar.svg'}" class="w-20 h-20 rounded-full">
+                        <div>
+                            <h2 class="text-2xl font-bold">${user.first_name} ${user.last_name}</h2>
+                            <p class="text-gray-500">${user.email}</p>
+                            <span class="badge ${user.role === 'admin' ? 'badge-danger' : user.role === 'instructor' ? 'badge-primary' : 'badge-success'} mt-2">${user.role}</span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                        <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3 text-center">
+                            <div class="text-2xl font-bold">${stats.enrolled_courses || 0}</div>
+                            <div class="text-sm text-gray-500">Enrolled</div>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3 text-center">
+                            <div class="text-2xl font-bold">${stats.completed_courses || 0}</div>
+                            <div class="text-sm text-gray-500">Completed</div>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3 text-center">
+                            <div class="text-2xl font-bold">${stats.certificates_earned || 0}</div>
+                            <div class="text-sm text-gray-500">Certificates</div>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3 text-center">
+                            <div class="text-2xl font-bold">${stats.total_points || 0}</div>
+                            <div class="text-sm text-gray-500">Points</div>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex justify-between"><span class="text-gray-500">Phone:</span><span>${user.phone || 'N/A'}</span></div>
+                        <div class="flex justify-between"><span class="text-gray-500">Joined:</span><span>${new Date(user.created_at).toLocaleDateString()}</span></div>
+                        <div class="flex justify-between"><span class="text-gray-500">Last Login:</span><span>${user.last_login_at ? new Date(user.last_login_at).toLocaleString() : 'Never'}</span></div>
+                        <div class="flex justify-between"><span class="text-gray-500">Status:</span><span class="${user.is_active ? 'text-green-600' : 'text-red-600'}">${user.is_active ? 'Active' : 'Inactive'}</span></div>
+                    </div>
+                `;
+                document.getElementById('userModal').classList.remove('hidden');
+            } catch (error) {
+                showToast('Failed to load user details', 'error');
+            }
+        }
+
+        function closeUserModal() {
+            document.getElementById('userModal').classList.add('hidden');
+        }
+
+        async function toggleUserStatus(userId, newStatus) {
+            if (!confirm(`${newStatus ? 'Activate' : 'Deactivate'} this user?`)) return;
+            try {
+                await api.updateUserStatus(userId, newStatus);
+                showToast(`User ${newStatus ? 'activated' : 'deactivated'}`);
+                loadUsers();
+            } catch (error) {
+                showToast('Failed to update user status', 'error');
+            }
+        }
+
+        async function deleteUser(userId) {
+            if (!confirm('Are you sure you want to delete this user? This action cannot be undone.')) return;
+            try {
+                await api.request(`/admin/users/${userId}`, { method: 'DELETE' });
+                showToast('User deleted');
+                loadUsers();
+            } catch (error) {
+                showToast('Failed to delete user', 'error');
+            }
+        }
+
+        function exportUsers() {
+            const csv = ['Name,Email,Role,Status,Joined'];
+            users.forEach(u => csv.push(`"${u.first_name} ${u.last_name}",${u.email},${u.role},${u.is_active ? 'Active' : 'Inactive'},${new Date(u.created_at).toLocaleDateString()}`));
+            const blob = new Blob([csv.join('\n')], { type: 'text/csv' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'users.csv';
+            a.click();
+            showToast('Users exported!');
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.querySelector('div').className = `px-6 py-3 rounded-lg shadow-lg text-white ${type === 'error' ? 'bg-red-600' : 'bg-gray-900'}`;
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+    </script>
+</body>
+</html>

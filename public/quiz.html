@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz - EduVerse</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body class="bg-gray-100 dark:bg-gray-900">
+    <div class="container mx-auto px-4 py-8 max-w-3xl">
+        <a href="/dashboard" class="inline-flex items-center text-gray-600 dark:text-gray-400 hover:text-indigo-600 mb-6">
+            <i class="bi bi-arrow-left mr-2"></i>Back to Dashboard
+        </a>
+
+        <!-- Quiz Header -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 mb-6 shadow-sm">
+            <h1 id="quizTitle" class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Loading...</h1>
+            <p id="quizDescription" class="text-gray-600 dark:text-gray-400 mb-4"></p>
+            <div class="flex flex-wrap gap-4 text-sm">
+                <span><i class="bi bi-question-circle text-indigo-600 mr-1"></i><span id="questionCount">0</span> Questions</span>
+                <span><i class="bi bi-clock text-indigo-600 mr-1"></i><span id="timeLimit">No</span> Time Limit</span>
+                <span><i class="bi bi-trophy text-indigo-600 mr-1"></i>Pass: <span id="passingScore">70</span>%</span>
+                <span><i class="bi bi-arrow-repeat text-indigo-600 mr-1"></i><span id="attemptsLeft">3</span> Attempts Left</span>
+            </div>
+        </div>
+
+        <!-- Quiz Content -->
+        <div id="quizContent">
+            <div id="startScreen" class="text-center py-12">
+                <div class="w-20 h-20 mx-auto bg-indigo-100 dark:bg-indigo-900 rounded-full flex items-center justify-center mb-4">
+                    <i class="bi bi-question-circle text-4xl text-indigo-600"></i>
+                </div>
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Ready to Start?</h2>
+                <p class="text-gray-600 dark:text-gray-400 mb-6">Make sure you're prepared before starting the quiz.</p>
+                <button onclick="startQuiz()" class="btn-primary btn-lg">Start Quiz</button>
+            </div>
+
+            <div id="questionsScreen" class="hidden">
+                <div id="questionsContainer"></div>
+                <div class="flex justify-between mt-6">
+                    <button onclick="prevQuestion()" id="prevBtn" class="btn-secondary" disabled><i class="bi bi-arrow-left mr-2"></i>Previous</button>
+                    <button onclick="nextQuestion()" id="nextBtn" class="btn-primary">Next<i class="bi bi-arrow-right ml-2"></i></button>
+                </div>
+                <div class="text-center mt-6">
+                    <button onclick="submitQuiz()" id="submitBtn" class="btn-primary btn-lg hidden"><i class="bi bi-check-circle mr-2"></i>Submit Quiz</button>
+                </div>
+            </div>
+
+            <div id="resultsScreen" class="hidden">
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-8 text-center">
+                    <div id="resultEmoji" class="text-6xl mb-4">🎉</div>
+                    <h2 id="resultTitle" class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Great Job!</h2>
+                    <p id="resultMessage" class="text-gray-600 dark:text-gray-400 mb-6"></p>
+                    <div class="inline-block bg-gray-100 dark:bg-gray-700 rounded-2xl p-6 mb-6">
+                        <div class="text-5xl font-bold text-indigo-600" id="scoreDisplay">0%</div>
+                        <p class="text-gray-500">Your Score</p>
+                    </div>
+                    <div id="answersReview" class="text-left mt-6"></div>
+                    <div class="flex justify-center gap-4 mt-6">
+                        <a href="/dashboard" class="btn-secondary">Back to Dashboard</a>
+                        <button onclick="location.reload()" class="btn-primary">Try Again</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script>
+        let quizData = null;
+        let currentQuestion = 0;
+        let answers = {};
+
+        document.addEventListener('DOMContentLoaded', loadQuiz);
+
+        async function loadQuiz() {
+            const quizId = new URLSearchParams(window.location.search).get('id');
+            if (!quizId) { alert('No quiz specified'); window.location.href = '/dashboard'; return; }
+
+            try {
+                const response = await api.getQuiz(quizId);
+                quizData = response.data.quiz;
+                const canAttempt = response.data.canAttempt;
+
+                document.getElementById('quizTitle').textContent = quizData.title;
+                document.getElementById('quizDescription').textContent = quizData.description || '';
+                document.getElementById('questionCount').textContent = quizData.questions.length;
+                document.getElementById('timeLimit').textContent = quizData.time_limit_minutes || 'No';
+                document.getElementById('passingScore').textContent = quizData.passing_score;
+                document.getElementById('attemptsLeft').textContent = quizData.max_attempts - response.data.attempts.length;
+
+                if (!canAttempt) {
+                    document.getElementById('startScreen').innerHTML = `
+                        <div class="w-20 h-20 mx-auto bg-red-100 rounded-full flex items-center justify-center mb-4">
+                            <i class="bi bi-x-circle text-4xl text-red-600"></i>
+                        </div>
+                        <h2 class="text-xl font-semibold mb-2">No Attempts Remaining</h2>
+                        <p class="text-gray-600 mb-6">You've used all your attempts for this quiz.</p>
+                        <a href="/dashboard" class="btn-primary">Back to Dashboard</a>
+                    `;
+                }
+            } catch (error) {
+                alert(error.message || 'Failed to load quiz');
+                window.location.href = '/dashboard';
+            }
+        }
+
+        function startQuiz() {
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('questionsScreen').classList.remove('hidden');
+            renderQuestions();
+            showQuestion(0);
+        }
+
+        function renderQuestions() {
+            document.getElementById('questionsContainer').innerHTML = quizData.questions.map((q, i) => `
+                <div id="q-${i}" class="question-card ${i > 0 ? 'hidden' : ''}">
+                    <p class="text-sm text-indigo-600 font-medium mb-2">Question ${i + 1} of ${quizData.questions.length}</p>
+                    <p class="question-text">${q.question_text}</p>
+                    <div class="space-y-3 mt-4">
+                        ${q.options.map(opt => `
+                            <label class="option-label" onclick="selectAnswer(${i}, ${opt.id}, this)">
+                                <span class="w-5 h-5 border-2 border-gray-300 rounded-full mr-3 flex items-center justify-center">
+                                    <span class="w-2.5 h-2.5 bg-indigo-600 rounded-full hidden"></span>
+                                </span>
+                                ${opt.option_text}
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showQuestion(index) {
+            currentQuestion = index;
+            document.querySelectorAll('.question-card').forEach(q => q.classList.add('hidden'));
+            document.getElementById(`q-${index}`).classList.remove('hidden');
+            document.getElementById('prevBtn').disabled = index === 0;
+            const isLast = index === quizData.questions.length - 1;
+            document.getElementById('nextBtn').classList.toggle('hidden', isLast);
+            document.getElementById('submitBtn').classList.toggle('hidden', !isLast);
+        }
+
+        function selectAnswer(qIndex, optId, label) {
+            answers[qIndex] = optId;
+            document.querySelectorAll(`#q-${qIndex} .option-label`).forEach(l => {
+                l.classList.remove('selected');
+                l.querySelector('span span').classList.add('hidden');
+            });
+            label.classList.add('selected');
+            label.querySelector('span span').classList.remove('hidden');
+        }
+
+        function prevQuestion() { if (currentQuestion > 0) showQuestion(currentQuestion - 1); }
+        function nextQuestion() { if (currentQuestion < quizData.questions.length - 1) showQuestion(currentQuestion + 1); }
+
+        async function submitQuiz() {
+            const formattedAnswers = Object.entries(answers).map(([qIndex, optId]) => ({
+                question_id: quizData.questions[qIndex].id,
+                selected_option_id: optId
+            }));
+
+            try {
+                const response = await api.submitQuiz(quizData.id, formattedAnswers);
+                const result = response.data.result;
+                
+                document.getElementById('questionsScreen').classList.add('hidden');
+                document.getElementById('resultsScreen').classList.remove('hidden');
+                
+                document.getElementById('resultEmoji').textContent = result.is_passed ? '🎉' : '📚';
+                document.getElementById('resultTitle').textContent = result.is_passed ? 'Congratulations!' : 'Keep Practicing!';
+                document.getElementById('resultMessage').textContent = result.is_passed ? 'You passed the quiz!' : `You need ${quizData.passing_score}% to pass.`;
+                document.getElementById('scoreDisplay').textContent = `${Math.round(result.percentage)}%`;
+                
+                if (response.data.correctAnswers) {
+                    document.getElementById('answersReview').innerHTML = '<h3 class="font-semibold mb-4">Review Answers:</h3>' +
+                        quizData.questions.map((q, i) => {
+                            const correct = response.data.correctAnswers.find(a => a.question_id === q.id);
+                            const userAnswer = answers[i];
+                            const isCorrect = userAnswer === correct?.correct_option;
+                            return `<div class="p-3 mb-2 rounded-lg ${isCorrect ? 'bg-green-50 dark:bg-green-900/20' : 'bg-red-50 dark:bg-red-900/20'}">
+                                <p class="font-medium">${q.question_text}</p>
+                                <p class="text-sm ${isCorrect ? 'text-green-600' : 'text-red-600'}">${isCorrect ? '✓ Correct' : '✗ Incorrect'}</p>
+                                ${correct?.explanation ? `<p class="text-sm text-gray-500 mt-1">${correct.explanation}</p>` : ''}
+                            </div>`;
+                        }).join('');
+                }
+            } catch (error) {
+                alert(error.message || 'Failed to submit quiz');
+            }
+        }
+    </script>
+</body>
+</html>

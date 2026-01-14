@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Management - EduVerse Admin</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body class="bg-gray-50 dark:bg-gray-900">
+    <aside id="sidebar" class="sidebar" style="background: linear-gradient(180deg, #1f2937 0%, #111827 100%);">
+        <div class="sidebar-header">
+            <a href="/" class="flex items-center space-x-2">
+                <span class="text-2xl">🎓</span>
+                <span class="text-xl font-bold text-white">EduVerse Admin</span>
+            </a>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/admin" class="sidebar-link"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+            <a href="/admin/users" class="sidebar-link"><i class="bi bi-people"></i><span>Users</span></a>
+            <a href="/admin/courses" class="sidebar-link active"><i class="bi bi-collection-play"></i><span>Courses</span></a>
+            <a href="/admin/pending" class="sidebar-link"><i class="bi bi-clock-history"></i><span>Pending Approval</span></a>
+            <a href="/admin/categories" class="sidebar-link"><i class="bi bi-tags"></i><span>Categories</span></a>
+            <a href="/admin/analytics" class="sidebar-link"><i class="bi bi-graph-up"></i><span>Analytics</span></a>
+            <hr class="sidebar-divider">
+            <button onclick="logout()" class="sidebar-link text-red-400"><i class="bi bi-box-arrow-right"></i><span>Log Out</span></button>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <button id="sidebarToggle" class="lg:hidden p-2"><i class="bi bi-list text-2xl"></i></button>
+            <h1 class="text-xl font-semibold text-gray-900 dark:text-white ml-4">Course Management</h1>
+            <div class="flex-1"></div>
+            <button id="themeToggle" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800">
+                <i class="bi bi-sun-fill dark:hidden"></i><i class="bi bi-moon-fill hidden dark:inline"></i>
+            </button>
+        </header>
+
+        <div class="p-6">
+            <!-- Filters -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl p-4 mb-6 flex flex-wrap gap-4">
+                <input type="text" id="searchInput" placeholder="Search courses..." class="form-input flex-1 min-w-[200px]">
+                <select id="statusFilter" class="form-input w-auto">
+                    <option value="">All Status</option>
+                    <option value="published">Published</option>
+                    <option value="pending">Pending</option>
+                    <option value="draft">Draft</option>
+                </select>
+                <select id="categoryFilter" class="form-input w-auto">
+                    <option value="">All Categories</option>
+                </select>
+            </div>
+
+            <!-- Courses Table -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl overflow-hidden">
+                <table class="w-full">
+                    <thead class="bg-gray-50 dark:bg-gray-700">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-sm font-semibold">Course</th>
+                            <th class="px-6 py-3 text-left text-sm font-semibold">Instructor</th>
+                            <th class="px-6 py-3 text-center text-sm font-semibold">Students</th>
+                            <th class="px-6 py-3 text-center text-sm font-semibold">Rating</th>
+                            <th class="px-6 py-3 text-center text-sm font-semibold">Status</th>
+                            <th class="px-6 py-3 text-center text-sm font-semibold">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="coursesTable"></tbody>
+                </table>
+                <div class="p-4 border-t border-gray-200 dark:border-gray-700 flex justify-between">
+                    <span id="pageInfo" class="text-sm text-gray-500"></span>
+                    <div id="pageButtons" class="flex gap-2"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="sidebarOverlay" class="sidebar-overlay hidden"></div>
+    <div id="toast" class="fixed bottom-4 right-4 z-50 hidden">
+        <div class="bg-gray-900 text-white px-6 py-3 rounded-lg shadow-lg"><span id="toastMessage"></span></div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        let currentPage = 1, totalPages = 1;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (JSON.parse(localStorage.getItem('user') || '{}').role !== 'admin') window.location.href = '/';
+            initSidebar(); initTheme(); loadCategories(); loadCourses();
+            document.getElementById('searchInput').addEventListener('input', debounce(loadCourses, 500));
+            document.getElementById('statusFilter').addEventListener('change', loadCourses);
+            document.getElementById('categoryFilter').addEventListener('change', loadCourses);
+        });
+
+        function initSidebar() {
+            document.getElementById('sidebarToggle')?.addEventListener('click', () => {
+                document.getElementById('sidebar').classList.toggle('open');
+                document.getElementById('sidebarOverlay').classList.toggle('hidden');
+            });
+        }
+
+        function initTheme() {
+            if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+            document.getElementById('themeToggle')?.addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+                localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+            });
+        }
+
+        async function loadCategories() {
+            try {
+                const res = await api.getCategories();
+                const sel = document.getElementById('categoryFilter');
+                res.data.categories.forEach(c => sel.innerHTML += `<option value="${c.id}">${c.name}</option>`);
+            } catch(e) {}
+        }
+
+        async function loadCourses() {
+            const search = document.getElementById('searchInput').value;
+            const status = document.getElementById('statusFilter').value;
+            const category = document.getElementById('categoryFilter').value;
+            
+            const params = { page: currentPage, limit: 15 };
+            if (search) params.search = search;
+            if (category) params.category = category;
+            if (status === 'published') { params.is_published = true; params.is_approved = true; }
+            else if (status === 'pending') { params.is_published = true; params.is_approved = false; }
+            else if (status === 'draft') { params.is_published = false; }
+
+            try {
+                const res = await api.request(`/admin/courses?${new URLSearchParams(params)}`);
+                const { courses, total, totalPages: tp } = res.data;
+                totalPages = tp;
+                
+                document.getElementById('coursesTable').innerHTML = courses.map(c => `
+                    <tr class="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <img src="${c.thumbnail_url || '/images/course-placeholder.svg'}" class="w-16 h-10 rounded object-cover">
+                                <div>
+                                    <div class="font-medium">${c.title}</div>
+                                    <div class="text-sm text-gray-500">${c.category_name || 'Uncategorized'}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">${c.instructor_first_name} ${c.instructor_last_name}</td>
+                        <td class="px-6 py-4 text-center">${c.total_enrollments || 0}</td>
+                        <td class="px-6 py-4 text-center"><i class="bi bi-star-fill text-yellow-400"></i> ${parseFloat(c.average_rating || 0).toFixed(1)}</td>
+                        <td class="px-6 py-4 text-center">
+                            ${c.is_approved ? '<span class="badge badge-success">Published</span>' : 
+                              c.is_published ? '<span class="badge badge-warning">Pending</span>' : 
+                              '<span class="badge">Draft</span>'}
+                        </td>
+                        <td class="px-6 py-4 text-center">
+                            <div class="flex justify-center gap-1">
+                                <a href="/course/${c.slug}" target="_blank" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-600 rounded"><i class="bi bi-eye"></i></a>
+                                ${!c.is_approved && c.is_published ? `<button onclick="approveCourse(${c.id})" class="p-2 hover:bg-green-100 text-green-600 rounded"><i class="bi bi-check-lg"></i></button>` : ''}
+                                <button onclick="toggleFeatured(${c.id}, ${!c.is_featured})" class="p-2 hover:bg-yellow-100 ${c.is_featured ? 'text-yellow-500' : 'text-gray-400'} rounded"><i class="bi bi-star${c.is_featured ? '-fill' : ''}"></i></button>
+                                <button onclick="deleteCourse(${c.id})" class="p-2 hover:bg-red-100 text-red-500 rounded"><i class="bi bi-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('') || '<tr><td colspan="6" class="px-6 py-8 text-center text-gray-500">No courses found</td></tr>';
+                
+                document.getElementById('pageInfo').textContent = `Showing ${courses.length} of ${total}`;
+            } catch(e) { showToast('Failed to load courses', 'error'); }
+        }
+
+        async function approveCourse(id) {
+            if (!confirm('Approve this course?')) return;
+            try { await api.approveCourse(id); showToast('Course approved!'); loadCourses(); } 
+            catch(e) { showToast('Failed', 'error'); }
+        }
+
+        async function toggleFeatured(id, featured) {
+            try { await api.request(`/admin/courses/${id}/feature`, { method: 'PUT', body: JSON.stringify({ is_featured: featured }) }); loadCourses(); } 
+            catch(e) { showToast('Failed', 'error'); }
+        }
+
+        async function deleteCourse(id) {
+            if (!confirm('Delete this course?')) return;
+            try { await api.request(`/courses/${id}`, { method: 'DELETE' }); showToast('Course deleted'); loadCourses(); } 
+            catch(e) { showToast('Failed', 'error'); }
+        }
+
+        function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+        function showToast(msg, type = 'success') {
+            const t = document.getElementById('toast');
+            t.querySelector('div').className = `px-6 py-3 rounded-lg shadow-lg text-white ${type === 'error' ? 'bg-red-600' : 'bg-gray-900'}`;
+            document.getElementById('toastMessage').textContent = msg;
+            t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 3000);
+        }
+    </script>
+</body>
+</html>

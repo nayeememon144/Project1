@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - EduVerse</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body class="bg-gray-50 dark:bg-gray-900">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar" style="background: linear-gradient(180deg, #1f2937 0%, #111827 100%);">
+        <div class="sidebar-header">
+            <a href="/" class="flex items-center space-x-2">
+                <span class="text-2xl">🎓</span>
+                <span class="text-xl font-bold text-white">EduVerse Admin</span>
+            </a>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/admin" class="sidebar-link active"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+            <a href="/admin/users" class="sidebar-link"><i class="bi bi-people"></i><span>Users</span></a>
+            <a href="/admin/courses" class="sidebar-link"><i class="bi bi-collection-play"></i><span>Courses</span></a>
+            <a href="/admin/pending" class="sidebar-link"><i class="bi bi-clock-history"></i><span>Pending Approval</span></a>
+            <a href="/admin/categories" class="sidebar-link"><i class="bi bi-tags"></i><span>Categories</span></a>
+            <a href="/admin/analytics" class="sidebar-link"><i class="bi bi-graph-up"></i><span>Analytics</span></a>
+            <a href="/admin/notifications" class="sidebar-link"><i class="bi bi-bell"></i><span>Notifications</span></a>
+            <hr class="sidebar-divider">
+            <a href="/admin/settings" class="sidebar-link"><i class="bi bi-gear"></i><span>Settings</span></a>
+            <button onclick="logout()" class="sidebar-link text-red-400"><i class="bi bi-box-arrow-right"></i><span>Log Out</span></button>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="topbar">
+            <button id="sidebarToggle" class="lg:hidden p-2"><i class="bi bi-list text-2xl"></i></button>
+            <h1 class="text-xl font-semibold text-gray-900 dark:text-white ml-4">Admin Dashboard</h1>
+            <div class="flex-1"></div>
+            <button id="themeToggle" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800">
+                <i class="bi bi-sun-fill dark:hidden"></i><i class="bi bi-moon-fill hidden dark:inline"></i>
+            </button>
+        </header>
+
+        <div class="p-6">
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                <div class="stat-card">
+                    <div class="stat-icon bg-blue-100 text-blue-600"><i class="bi bi-people"></i></div>
+                    <div class="stat-value" id="totalStudents">0</div>
+                    <div class="stat-label">Total Students</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon bg-purple-100 text-purple-600"><i class="bi bi-person-badge"></i></div>
+                    <div class="stat-value" id="totalInstructors">0</div>
+                    <div class="stat-label">Instructors</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon bg-green-100 text-green-600"><i class="bi bi-collection-play"></i></div>
+                    <div class="stat-value" id="totalCourses">0</div>
+                    <div class="stat-label">Total Courses</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon bg-orange-100 text-orange-600"><i class="bi bi-clock"></i></div>
+                    <div class="stat-value" id="pendingCourses">0</div>
+                    <div class="stat-label">Pending Approval</div>
+                </div>
+            </div>
+
+            <!-- Alerts -->
+            <div id="pendingAlert" class="hidden bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl p-4 mb-6">
+                <div class="flex items-center">
+                    <i class="bi bi-exclamation-triangle text-yellow-600 text-xl mr-3"></i>
+                    <div class="flex-1">
+                        <h3 class="font-semibold text-yellow-800 dark:text-yellow-200">Courses Pending Review</h3>
+                        <p class="text-yellow-700 dark:text-yellow-300 text-sm"><span id="pendingCount">0</span> courses are waiting for approval</p>
+                    </div>
+                    <a href="/admin/pending" class="btn-primary btn-sm">Review Now</a>
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-6 mb-6">
+                <!-- Recent Users -->
+                <div class="admin-card">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Recent Users</h2>
+                        <a href="/admin/users" class="text-indigo-600 text-sm hover:underline">View All</a>
+                    </div>
+                    <div id="recentUsers" class="space-y-3"></div>
+                </div>
+
+                <!-- Popular Courses -->
+                <div class="admin-card">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Popular Courses</h2>
+                        <a href="/admin/courses" class="text-indigo-600 text-sm hover:underline">View All</a>
+                    </div>
+                    <div id="popularCourses" class="space-y-3"></div>
+                </div>
+            </div>
+
+            <!-- Activity Log -->
+            <div class="admin-card">
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Recent Activity</h2>
+                <div id="activityLog" class="space-y-2"></div>
+            </div>
+        </div>
+    </main>
+
+    <div id="sidebarOverlay" class="sidebar-overlay hidden"></div>
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/admin.js"></script>
+</body>
+</html>

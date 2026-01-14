@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Roadmap - EduVerse</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <style>
+        .roadmap-step { position: relative; padding-left: 3rem; padding-bottom: 2rem; }
+        .roadmap-step::before { content: ''; position: absolute; left: 0.75rem; top: 2rem; bottom: 0; width: 2px; background: #e5e7eb; }
+        .dark .roadmap-step::before { background: #374151; }
+        .roadmap-step:last-child::before { display: none; }
+        .roadmap-step:last-child { padding-bottom: 0; }
+        .step-dot { position: absolute; left: 0; top: 0; width: 1.5rem; height: 1.5rem; background: #e5e7eb; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .dark .step-dot { background: #374151; }
+        .step-dot.completed { background: #10b981; color: white; }
+        .step-dot.current { background: #6366f1; color: white; animation: pulse 2s infinite; }
+        .skill-bar { height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; }
+        .dark .skill-bar { background: #374151; }
+        .skill-fill { height: 100%; background: linear-gradient(90deg, #6366f1, #8b5cf6); border-radius: 4px; transition: width 0.5s ease; }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+    <nav class="sticky top-0 z-50 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <a href="/" class="flex items-center space-x-2">
+                    <span class="text-2xl">🎓</span>
+                    <span class="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">EduVerse</span>
+                </a>
+                <div class="flex items-center space-x-4">
+                    <button id="themeToggle" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800">
+                        <i class="bi bi-sun-fill dark:hidden"></i><i class="bi bi-moon-fill hidden dark:inline"></i>
+                    </button>
+                    <a href="/dashboard" class="btn-secondary btn-sm">Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="bg-gradient-to-br from-indigo-900 to-purple-900 text-white py-16">
+        <div class="container mx-auto px-4">
+            <a href="/#roadmaps" class="inline-flex items-center text-indigo-200 hover:text-white mb-4">
+                <i class="bi bi-arrow-left mr-2"></i>All Roadmaps
+            </a>
+            <div class="flex items-center gap-4 mb-4">
+                <div id="roadmapIcon" class="w-16 h-16 bg-white/20 rounded-xl flex items-center justify-center text-3xl">🗺️</div>
+                <div>
+                    <h1 id="roadmapTitle" class="text-3xl md:text-4xl font-bold">Loading...</h1>
+                    <p id="roadmapMeta" class="text-indigo-200"></p>
+                </div>
+            </div>
+            <p id="roadmapDescription" class="text-lg text-indigo-100 max-w-3xl mb-6"></p>
+            <button id="startBtn" onclick="startRoadmap()" class="btn-primary btn-lg bg-white text-indigo-600 hover:bg-gray-100">
+                <i class="bi bi-play-fill mr-2"></i>Start This Roadmap
+            </button>
+            <div id="progressSection" class="hidden mt-6">
+                <div class="flex items-center gap-4">
+                    <div class="flex-1 max-w-md">
+                        <div class="flex justify-between text-sm mb-1">
+                            <span>Your Progress</span>
+                            <span id="progressPercent">0%</span>
+                        </div>
+                        <div class="progress-bar bg-white/20">
+                            <div id="progressFill" class="progress-bar-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container mx-auto px-4 py-12">
+        <div class="grid lg:grid-cols-3 gap-8">
+            <!-- Main Content -->
+            <div class="lg:col-span-2">
+                <!-- Skills Section -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-6 mb-6">
+                    <h2 class="text-xl font-semibold mb-6">Skills You'll Learn</h2>
+                    <div id="skillsList" class="space-y-4"></div>
+                </div>
+
+                <!-- Learning Path -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-6 mb-6">
+                    <h2 class="text-xl font-semibold mb-6">Learning Path</h2>
+                    <div id="coursesList"></div>
+                </div>
+
+                <!-- Projects -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-6">
+                    <h2 class="text-xl font-semibold mb-6">Practice Projects</h2>
+                    <div id="projectsList" class="grid md:grid-cols-2 gap-4"></div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="lg:col-span-1">
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-6 sticky top-24">
+                    <h3 class="font-semibold mb-4">Roadmap Info</h3>
+                    <div class="space-y-4 text-sm">
+                        <div class="flex items-center gap-3">
+                            <i class="bi bi-clock text-indigo-600 text-lg"></i>
+                            <div>
+                                <div class="font-medium">Duration</div>
+                                <div class="text-gray-500" id="duration">-</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <i class="bi bi-book text-indigo-600 text-lg"></i>
+                            <div>
+                                <div class="font-medium">Courses</div>
+                                <div class="text-gray-500" id="courseCount">-</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <i class="bi bi-lightning text-indigo-600 text-lg"></i>
+                            <div>
+                                <div class="font-medium">Skills</div>
+                                <div class="text-gray-500" id="skillCount">-</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <i class="bi bi-code-square text-indigo-600 text-lg"></i>
+                            <div>
+                                <div class="font-medium">Projects</div>
+                                <div class="text-gray-500" id="projectCount">-</div>
+                            </div>
+                        </div>
+                    </div>
+                    <hr class="my-4 border-gray-200 dark:border-gray-700">
+                    <h4 class="font-medium mb-3">Share Roadmap</h4>
+                    <div class="flex gap-2">
+                        <button onclick="shareRoadmap('twitter')" class="p-2 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200"><i class="bi bi-twitter"></i></button>
+                        <button onclick="shareRoadmap('linkedin')" class="p-2 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200"><i class="bi bi-linkedin"></i></button>
+                        <button onclick="shareRoadmap('copy')" class="p-2 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200"><i class="bi bi-link-45deg"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-4 right-4 z-50 hidden">
+        <div class="bg-gray-900 text-white px-6 py-3 rounded-lg shadow-lg"><span id="toastMessage"></span></div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script>
+        let roadmapData = null;
+        let userProgress = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            loadRoadmap();
+        });
+
+        function initTheme() {
+            if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+            document.getElementById('themeToggle')?.addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+                localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+            });
+        }
+
+        async function loadRoadmap() {
+            const slug = window.location.pathname.split('/').pop();
+            try {
+                const response = await api.getRoadmap(slug);
+                roadmapData = response.data.roadmap;
+                userProgress = response.data.userProgress;
+                renderRoadmap();
+            } catch (error) {
+                console.error('Failed to load roadmap:', error);
+            }
+        }
+
+        function renderRoadmap() {
+            document.title = roadmapData.title + ' - EduVerse';
+            document.getElementById('roadmapTitle').textContent = roadmapData.title;
+            document.getElementById('roadmapDescription').textContent = roadmapData.description || '';
+            document.getElementById('roadmapMeta').textContent = `${roadmapData.estimated_duration_weeks || 0} weeks • ${roadmapData.skills?.length || 0} skills`;
+            
+            document.getElementById('duration').textContent = `${roadmapData.estimated_duration_weeks || 0} weeks`;
+            document.getElementById('courseCount').textContent = roadmapData.courses?.length || 0;
+            document.getElementById('skillCount').textContent = roadmapData.skills?.length || 0;
+            document.getElementById('projectCount').textContent = roadmapData.projects?.length || 0;
+
+            // Check if user started
+            if (userProgress?.progress) {
+                document.getElementById('startBtn').classList.add('hidden');
+                document.getElementById('progressSection').classList.remove('hidden');
+                const completed = userProgress.completedCourseIds?.length || 0;
+                const total = roadmapData.courses?.length || 1;
+                const percent = Math.round((completed / total) * 100);
+                document.getElementById('progressPercent').textContent = percent + '%';
+                document.getElementById('progressFill').style.width = percent + '%';
+            }
+
+            // Skills
+            document.getElementById('skillsList').innerHTML = (roadmapData.skills || []).map(skill => {
+                const proficiency = userProgress?.skills?.find(s => s.id === skill.id)?.proficiency_level || 0;
+                return `
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="font-medium">${skill.name}</span>
+                            <span class="text-sm text-gray-500">${proficiency}%</span>
+                        </div>
+                        <div class="skill-bar"><div class="skill-fill" style="width: ${proficiency}%"></div></div>
+                        ${skill.description ? `<p class="text-sm text-gray-500 mt-1">${skill.description}</p>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            // Courses
+            const completedIds = userProgress?.completedCourseIds || [];
+            document.getElementById('coursesList').innerHTML = (roadmapData.courses || []).map((course, index) => {
+                const isCompleted = completedIds.includes(course.course_id);
+                const isCurrent = !isCompleted && index === completedIds.length;
+                return `
+                    <div class="roadmap-step">
+                        <div class="step-dot ${isCompleted ? 'completed' : isCurrent ? 'current' : ''}">
+                            ${isCompleted ? '<i class="bi bi-check text-sm"></i>' : (index + 1)}
+                        </div>
+                        <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                            <div class="flex items-center gap-3 mb-2">
+                                <img src="${course.thumbnail_url || '/images/course-placeholder.svg'}" class="w-16 h-12 rounded object-cover">
+                                <div class="flex-1">
+                                    <h4 class="font-semibold">${course.title}</h4>
+                                    <div class="text-sm text-gray-500">${course.duration_hours || 0} hours • ${course.difficulty}</div>
+                                </div>
+                                <a href="/course/${course.slug}" class="btn-primary btn-sm">${isCompleted ? 'Review' : 'Start'}</a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Projects
+            document.getElementById('projectsList').innerHTML = (roadmapData.projects || []).map(project => `
+                <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="badge ${project.difficulty}">${project.difficulty}</span>
+                        <span class="text-sm text-gray-500">${project.estimated_hours || 0}h</span>
+                    </div>
+                    <h4 class="font-semibold mb-2">${project.title}</h4>
+                    <p class="text-sm text-gray-500">${project.description || ''}</p>
+                </div>
+            `).join('') || '<p class="text-gray-500 col-span-2">No projects available yet</p>';
+        }
+
+        async function startRoadmap() {
+            if (!localStorage.getItem('token')) {
+                window.location.href = '/?login=true';
+                return;
+            }
+            try {
+                await api.startRoadmap(roadmapData.id);
+                showToast('Roadmap started! Good luck on your journey!');
+                location.reload();
+            } catch (error) {
+                showToast(error.message || 'Failed to start roadmap', 'error');
+            }
+        }
+
+        function shareRoadmap(platform) {
+            const url = window.location.href;
+            const text = `Check out the ${roadmapData.title} learning path on EduVerse!`;
+            if (platform === 'twitter') window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`);
+            else if (platform === 'linkedin') window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`);
+            else { navigator.clipboard.writeText(url); showToast('Link copied!'); }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+    </script>
+</body>
+</html>

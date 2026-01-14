@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="EduVerse - Your gateway to unlimited learning. Explore thousands of courses and advance your career.">
+    <title>EduVerse - Learn Without Limits</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/animations.css">
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-300">
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 transition-all duration-300">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <a href="/" class="flex items-center space-x-2">
+                    <span class="text-3xl">🎓</span>
+                    <span class="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">EduVerse</span>
+                </a>
+                
+                <!-- Search Bar (Desktop) -->
+                <div class="hidden md:flex flex-1 max-w-xl mx-8">
+                    <div class="relative w-full">
+                        <input type="text" id="searchInput" placeholder="Search for courses..." 
+                               class="w-full pl-10 pr-4 py-2 rounded-full border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+                        <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                </div>
+                
+                <!-- Nav Links -->
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="#courses" class="nav-link">Courses</a>
+                    <a href="#categories" class="nav-link">Categories</a>
+                    <a href="#roadmaps" class="nav-link">Roadmaps</a>
+                    
+                    <!-- Theme Toggle -->
+                    <button id="themeToggle" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" aria-label="Toggle theme">
+                        <i class="bi bi-sun-fill dark:hidden"></i>
+                        <i class="bi bi-moon-fill hidden dark:inline"></i>
+                    </button>
+                    
+                    <!-- Auth Buttons (Not logged in) -->
+                    <div id="authButtons" class="flex items-center space-x-3">
+                        <button onclick="showModal('loginModal')" class="btn-secondary">Log In</button>
+                        <button onclick="showModal('registerModal')" class="btn-primary">Sign Up</button>
+                    </div>
+                    
+                    <!-- User Menu (Logged in) -->
+                    <div id="userMenu" class="hidden relative">
+                        <button id="userMenuBtn" class="flex items-center space-x-2 p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800">
+                            <img id="userAvatar" src="/images/default-avatar.svg" alt="Avatar" class="w-8 h-8 rounded-full object-cover">
+                            <span id="userName" class="font-medium"></span>
+                            <i class="bi bi-chevron-down text-sm"></i>
+                        </button>
+                        <div id="userDropdown" class="hidden absolute right-0 mt-2 w-56 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 py-2">
+                            <a href="/dashboard" class="dropdown-item"><i class="bi bi-speedometer2 mr-2"></i>Dashboard</a>
+                            <a href="/dashboard/courses" class="dropdown-item"><i class="bi bi-book mr-2"></i>My Courses</a>
+                            <a href="/dashboard/certificates" class="dropdown-item"><i class="bi bi-award mr-2"></i>Certificates</a>
+                            <a href="/dashboard/settings" class="dropdown-item"><i class="bi bi-gear mr-2"></i>Settings</a>
+                            <hr class="my-2 border-gray-200 dark:border-gray-700">
+                            <button onclick="logout()" class="dropdown-item text-red-500 w-full text-left"><i class="bi bi-box-arrow-right mr-2"></i>Log Out</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Mobile Menu Button -->
+                <button id="mobileMenuBtn" class="md:hidden p-2" aria-label="Toggle menu">
+                    <i class="bi bi-list text-2xl"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="hidden md:hidden bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800">
+            <div class="container mx-auto px-4 py-4 space-y-4">
+                <input type="text" placeholder="Search courses..." class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800">
+                <a href="#courses" class="block py-2">Courses</a>
+                <a href="#categories" class="block py-2">Categories</a>
+                <a href="#roadmaps" class="block py-2">Roadmaps</a>
+                <div class="flex space-x-3 pt-4">
+                    <button onclick="showModal('loginModal')" class="btn-secondary flex-1">Log In</button>
+                    <button onclick="showModal('registerModal')" class="btn-primary flex-1">Sign Up</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="hero" class="pt-24 pb-16 md:pt-32 md:pb-24 bg-gradient-to-br from-indigo-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-900 dark:to-indigo-950 particles">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div class="space-y-6">
+                    <span data-animate="fade-up" class="inline-block px-4 py-2 bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 rounded-full text-sm font-medium hover-scale">
+                        🚀 Start Learning Today
+                    </span>
+                    <h1 data-animate="fade-up" data-delay="100" class="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
+                        Learn Without <span class="gradient-text-animated">Limits</span>
+                    </h1>
+                    <p data-animate="fade-up" data-delay="200" class="text-lg text-gray-600 dark:text-gray-400 max-w-lg">
+                        Unlock your potential with thousands of courses from expert instructors. Build skills, earn certificates, and advance your career.
+                    </p>
+                    <div data-animate="fade-up" data-delay="300" class="flex flex-col sm:flex-row gap-4">
+                        <button onclick="showModal('registerModal')" class="btn-primary btn-lg btn-ripple hover-glow btn-magnetic">
+                            Get Started Free <i class="bi bi-arrow-right ml-2"></i>
+                        </button>
+                        <a href="#courses" class="btn-secondary btn-lg btn-ripple hover-bg-slide">
+                            <i class="bi bi-play-circle mr-2"></i> Browse Courses
+                        </a>
+                    </div>
+                    <div data-animate="fade-up" data-delay="400" class="flex items-center space-x-8 pt-4">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-indigo-600" data-counter="10000" data-suffix="+">0</div>
+                            <div class="text-sm text-gray-500">Students</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-indigo-600" data-counter="500" data-suffix="+">0</div>
+                            <div class="text-sm text-gray-500">Courses</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-indigo-600" data-counter="50" data-suffix="+">0</div>
+                            <div class="text-sm text-gray-500">Instructors</div>
+                        </div>
+                    </div>
+                </div>
+                <div data-animate="fade-left" data-delay="200" class="relative animate-float">
+                    <div class="absolute inset-0 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-3xl blur-3xl opacity-20"></div>
+                    <img src="/images/hero-illustration.svg" alt="Learning illustration" class="relative z-10 w-full max-w-lg mx-auto">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section id="categories" class="py-16 bg-white dark:bg-gray-900">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 data-animate="fade-up" class="text-3xl md:text-4xl font-bold mb-4">Explore Categories</h2>
+                <p data-animate="fade-up" data-delay="100" class="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">Choose from a wide range of categories and start learning what you love</p>
+            </div>
+            <div id="categoriesGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 stagger-children">
+                <!-- Categories loaded dynamically -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Courses Section -->
+    <section id="courses" class="py-16 bg-gray-50 dark:bg-gray-800">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-12">
+                <div>
+                    <h2 data-animate="fade-right" class="text-3xl md:text-4xl font-bold mb-2">Featured Courses</h2>
+                    <p data-animate="fade-right" data-delay="100" class="text-gray-600 dark:text-gray-400">Handpicked courses to help you get started</p>
+                </div>
+                <a data-animate="fade-left" href="/courses" class="btn-secondary mt-4 md:mt-0 hover-bg-slide">View All Courses <i class="bi bi-arrow-right ml-2"></i></a>
+            </div>
+            <div id="coursesGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 stagger-children">
+                <!-- Courses loaded dynamically -->
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="py-16 bg-white dark:bg-gray-900">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">How It Works</h2>
+                <p class="text-gray-600 dark:text-gray-400">Start learning in 3 simple steps</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="text-center p-6 rounded-2xl bg-gray-50 dark:bg-gray-800 hover:shadow-lg transition-shadow">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-indigo-100 dark:bg-indigo-900/50 rounded-full flex items-center justify-center">
+                        <i class="bi bi-search text-2xl text-indigo-600"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Find Your Course</h3>
+                    <p class="text-gray-600 dark:text-gray-400">Browse thousands of courses across various categories</p>
+                </div>
+                <div class="text-center p-6 rounded-2xl bg-gray-50 dark:bg-gray-800 hover:shadow-lg transition-shadow">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-purple-100 dark:bg-purple-900/50 rounded-full flex items-center justify-center">
+                        <i class="bi bi-play-circle text-2xl text-purple-600"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Start Learning</h3>
+                    <p class="text-gray-600 dark:text-gray-400">Watch videos, complete quizzes, and track your progress</p>
+                </div>
+                <div class="text-center p-6 rounded-2xl bg-gray-50 dark:bg-gray-800 hover:shadow-lg transition-shadow">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-green-100 dark:bg-green-900/50 rounded-full flex items-center justify-center">
+                        <i class="bi bi-award text-2xl text-green-600"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Get Certified</h3>
+                    <p class="text-gray-600 dark:text-gray-400">Earn certificates and showcase your achievements</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Career Roadmaps Section -->
+    <section id="roadmaps" class="py-16 bg-gradient-to-br from-indigo-600 to-purple-700 text-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">Career Roadmaps</h2>
+                <p class="text-indigo-100 max-w-2xl mx-auto">Follow structured learning paths to achieve your career goals</p>
+            </div>
+            <div id="roadmapsGrid" class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Roadmaps loaded dynamically -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section id="testimonials" class="py-16 bg-white dark:bg-gray-900">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 data-animate="fade-up" class="text-3xl md:text-4xl font-bold mb-4">What Our Students Say</h2>
+                <p data-animate="fade-up" data-delay="100" class="text-gray-600 dark:text-gray-400">Join thousands of satisfied learners</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-6">
+                <div data-animate="flip" data-delay="0" class="testimonial-card hover-lift">
+                    <div class="flex items-center mb-4">
+                        <img src="https://i.pravatar.cc/100?img=1" alt="Student" class="w-12 h-12 rounded-full mr-4">
+                        <div>
+                            <div class="font-semibold">Sarah Johnson</div>
+                            <div class="text-sm text-gray-500">Web Developer</div>
+                        </div>
+                    </div>
+                    <div class="flex text-yellow-400 mb-3">
+                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-400">"EduVerse helped me transition from a non-tech background to a full-stack developer. The courses are well-structured and the instructors are amazing!"</p>
+                </div>
+                <div data-animate="flip" data-delay="150" class="testimonial-card hover-lift">
+                    <div class="flex items-center mb-4">
+                        <img src="https://i.pravatar.cc/100?img=3" alt="Student" class="w-12 h-12 rounded-full mr-4">
+                        <div>
+                            <div class="font-semibold">Michael Chen</div>
+                            <div class="text-sm text-gray-500">Data Scientist</div>
+                        </div>
+                    </div>
+                    <div class="flex text-yellow-400 mb-3">
+                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-400">"The data science roadmap was exactly what I needed. I went from zero to landing my dream job in just 6 months. Highly recommended!"</p>
+                </div>
+                <div data-animate="flip" data-delay="300" class="testimonial-card hover-lift">
+                    <div class="flex items-center mb-4">
+                        <img src="https://i.pravatar.cc/100?img=5" alt="Student" class="w-12 h-12 rounded-full mr-4">
+                        <div>
+                            <div class="font-semibold">Emily Rodriguez</div>
+                            <div class="text-sm text-gray-500">UX Designer</div>
+                        </div>
+                    </div>
+                    <div class="flex text-yellow-400 mb-3">
+                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-half"></i>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-400">"The UI/UX courses are top-notch. The project-based learning approach helped me build a strong portfolio that impressed employers."</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section id="cta" class="py-16 bg-gray-50 dark:bg-gray-800">
+        <div class="container mx-auto px-4">
+            <div data-animate="zoom-in" class="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-3xl p-8 md:p-12 text-center text-white relative overflow-hidden">
+                <div class="absolute inset-0 opacity-10">
+                    <div class="absolute w-64 h-64 bg-white rounded-full -top-32 -left-32 animate-float"></div>
+                    <div class="absolute w-48 h-48 bg-white rounded-full -bottom-24 -right-24 animate-float" style="animation-delay: 1s;"></div>
+                </div>
+                <div class="relative z-10">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-4">Ready to Start Learning?</h2>
+                    <p class="text-lg text-indigo-100 mb-8 max-w-2xl mx-auto">Join over <span data-counter="10000" data-suffix="+" class="font-bold">10,000</span> students already learning on EduVerse. Get unlimited access to all courses.</p>
+                    <button onclick="showModal('registerModal')" class="bg-white text-indigo-600 px-8 py-3 rounded-full font-semibold hover:bg-gray-100 transition-colors hover-scale btn-ripple">
+                        Create Free Account <i class="bi bi-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-400 py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <span class="text-3xl">🎓</span>
+                        <span class="text-xl font-bold text-white">EduVerse</span>
+                    </div>
+                    <p class="text-sm">Empowering learners worldwide with quality education and career-focused skills.</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#courses" class="hover:text-white transition-colors">Courses</a></li>
+                        <li><a href="#categories" class="hover:text-white transition-colors">Categories</a></li>
+                        <li><a href="#roadmaps" class="hover:text-white transition-colors">Roadmaps</a></li>
+                        <li><a href="/become-instructor" class="hover:text-white transition-colors">Become an Instructor</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Support</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="/help" class="hover:text-white transition-colors">Help Center</a></li>
+                        <li><a href="/contact" class="hover:text-white transition-colors">Contact Us</a></li>
+                        <li><a href="/faq" class="hover:text-white transition-colors">FAQs</a></li>
+                        <li><a href="/community" class="hover:text-white transition-colors">Community</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Connect With Us</h4>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-indigo-600 transition-colors">
+                            <i class="bi bi-facebook"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-indigo-600 transition-colors">
+                            <i class="bi bi-twitter"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-indigo-600 transition-colors">
+                            <i class="bi bi-linkedin"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-indigo-600 transition-colors">
+                            <i class="bi bi-youtube"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center text-sm">
+                <p>&copy; 2024 EduVerse. All rights reserved.</p>
+                <div class="flex space-x-6 mt-4 md:mt-0">
+                    <a href="/privacy" class="hover:text-white transition-colors">Privacy Policy</a>
+                    <a href="/terms" class="hover:text-white transition-colors">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal hidden">
+        <div class="modal-backdrop" onclick="hideModal('loginModal')"></div>
+        <div class="modal-content">
+            <button onclick="hideModal('loginModal')" class="modal-close">&times;</button>
+            <h2 class="text-2xl font-bold mb-6 text-center">Welcome Back!</h2>
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1">Email</label>
+                    <input type="email" name="email" required class="form-input" placeholder="you@example.com">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Password</label>
+                    <input type="password" name="password" required class="form-input" placeholder="••••••••">
+                </div>
+                <div class="flex items-center justify-between">
+                    <label class="flex items-center">
+                        <input type="checkbox" class="mr-2">
+                        <span class="text-sm">Remember me</span>
+                    </label>
+                    <a href="#" class="text-sm text-indigo-600 hover:underline">Forgot password?</a>
+                </div>
+                <button type="submit" class="btn-primary w-full">Log In</button>
+            </form>
+            <p class="text-center mt-4 text-sm text-gray-600 dark:text-gray-400">
+                Don't have an account? <button onclick="hideModal('loginModal'); showModal('registerModal')" class="text-indigo-600 hover:underline">Sign up</button>
+            </p>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="modal hidden">
+        <div class="modal-backdrop" onclick="hideModal('registerModal')"></div>
+        <div class="modal-content">
+            <button onclick="hideModal('registerModal')" class="modal-close">&times;</button>
+            <h2 class="text-2xl font-bold mb-6 text-center">Create Account</h2>
+            <form id="registerForm" class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">First Name</label>
+                        <input type="text" name="first_name" required class="form-input" placeholder="John">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Last Name</label>
+                        <input type="text" name="last_name" required class="form-input" placeholder="Doe">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Email</label>
+                    <input type="email" name="email" required class="form-input" placeholder="you@example.com">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Password</label>
+                    <input type="password" name="password" required class="form-input" placeholder="••••••••" minlength="8">
+                    <p class="text-xs text-gray-500 mt-1">Must be at least 8 characters with uppercase, lowercase, and number</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">I want to</label>
+                    <select name="role" class="form-input">
+                        <option value="student">Learn (Student)</option>
+                        <option value="instructor">Teach (Instructor)</option>
+                    </select>
+                </div>
+                <label class="flex items-start">
+                    <input type="checkbox" required class="mt-1 mr-2">
+                    <span class="text-sm text-gray-600 dark:text-gray-400">I agree to the <a href="/terms" class="text-indigo-600 hover:underline">Terms of Service</a> and <a href="/privacy" class="text-indigo-600 hover:underline">Privacy Policy</a></span>
+                </label>
+                <button type="submit" class="btn-primary w-full">Create Account</button>
+            </form>
+            <p class="text-center mt-4 text-sm text-gray-600 dark:text-gray-400">
+                Already have an account? <button onclick="hideModal('registerModal'); showModal('loginModal')" class="text-indigo-600 hover:underline">Log in</button>
+            </p>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-4 right-4 z-50 hidden">
+        <div class="bg-gray-900 text-white px-6 py-3 rounded-lg shadow-lg flex items-center space-x-3">
+            <i id="toastIcon" class="bi bi-check-circle text-green-400"></i>
+            <span id="toastMessage"></span>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/animations.js"></script>
+</body>
+</html>

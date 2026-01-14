@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us - EduVerse</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/components.css">
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <a href="/" class="flex items-center space-x-2">
+                    <span class="text-2xl">🎓</span>
+                    <span class="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">EduVerse</span>
+                </a>
+                <div class="flex items-center gap-4">
+                    <button id="themeToggle" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800">
+                        <i class="bi bi-sun-fill dark:hidden"></i><i class="bi bi-moon-fill hidden dark:inline"></i>
+                    </button>
+                    <a href="/help" class="btn-secondary btn-sm">Help Center</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-12">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-12">
+                <h1 class="text-4xl font-bold mb-4">Get in Touch</h1>
+                <p class="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">Have a question or feedback? We'd love to hear from you. Fill out the form below and we'll get back to you as soon as possible.</p>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Contact Info -->
+                <div class="lg:col-span-1 space-y-6">
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-6">
+                        <div class="w-12 h-12 bg-indigo-100 dark:bg-indigo-900 rounded-xl flex items-center justify-center mb-4">
+                            <i class="bi bi-envelope text-2xl text-indigo-600"></i>
+                        </div>
+                        <h3 class="font-semibold mb-2">Email Us</h3>
+                        <p class="text-gray-500 text-sm mb-2">For general inquiries</p>
+                        <a href="mailto:support@eduverse.com" class="text-indigo-600 hover:underline">support@eduverse.com</a>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-6">
+                        <div class="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-xl flex items-center justify-center mb-4">
+                            <i class="bi bi-chat-dots text-2xl text-green-600"></i>
+                        </div>
+                        <h3 class="font-semibold mb-2">Live Chat</h3>
+                        <p class="text-gray-500 text-sm mb-2">Available Mon-Fri, 9AM-6PM</p>
+                        <button class="text-green-600 hover:underline">Start Chat</button>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-6">
+                        <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900 rounded-xl flex items-center justify-center mb-4">
+                            <i class="bi bi-question-circle text-2xl text-purple-600"></i>
+                        </div>
+                        <h3 class="font-semibold mb-2">Help Center</h3>
+                        <p class="text-gray-500 text-sm mb-2">Browse FAQs and guides</p>
+                        <a href="/help" class="text-purple-600 hover:underline">Visit Help Center</a>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-6">
+                        <h3 class="font-semibold mb-4">Follow Us</h3>
+                        <div class="flex gap-3">
+                            <a href="#" class="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center hover:bg-indigo-600 hover:text-white transition-colors"><i class="bi bi-twitter"></i></a>
+                            <a href="#" class="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center hover:bg-indigo-600 hover:text-white transition-colors"><i class="bi bi-facebook"></i></a>
+                            <a href="#" class="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center hover:bg-indigo-600 hover:text-white transition-colors"><i class="bi bi-linkedin"></i></a>
+                            <a href="#" class="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center hover:bg-indigo-600 hover:text-white transition-colors"><i class="bi bi-instagram"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Form -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white dark:bg-gray-800 rounded-xl p-8">
+                        <form id="contactForm" class="space-y-6">
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">First Name *</label>
+                                    <input type="text" name="firstName" class="form-input" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Last Name *</label>
+                                    <input type="text" name="lastName" class="form-input" required>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Email *</label>
+                                <input type="email" name="email" class="form-input" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Subject *</label>
+                                <select name="subject" class="form-input" required>
+                                    <option value="">Select a topic</option>
+                                    <option value="general">General Inquiry</option>
+                                    <option value="support">Technical Support</option>
+                                    <option value="billing">Billing Question</option>
+                                    <option value="partnership">Partnership Opportunity</option>
+                                    <option value="feedback">Feedback</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Message *</label>
+                                <textarea name="message" class="form-input" rows="6" placeholder="How can we help you?" required></textarea>
+                            </div>
+                            <div>
+                                <label class="flex items-start gap-2">
+                                    <input type="checkbox" class="mt-1" required>
+                                    <span class="text-sm text-gray-600 dark:text-gray-400">I agree to the <a href="/privacy" class="text-indigo-600 hover:underline">Privacy Policy</a> and consent to being contacted regarding my inquiry.</span>
+                                </label>
+                            </div>
+                            <button type="submit" class="btn-primary w-full">
+                                <i class="bi bi-send mr-2"></i>Send Message
+                            </button>
+                        </form>
+
+                        <div id="successMessage" class="hidden text-center py-12">
+                            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="bi bi-check-lg text-3xl text-green-600"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold mb-2">Message Sent!</h3>
+                            <p class="text-gray-500">Thank you for reaching out. We'll get back to you within 24-48 hours.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Map Section (Placeholder) -->
+    <section class="py-12 bg-white dark:bg-gray-800">
+        <div class="container mx-auto px-4">
+            <div class="max-w-6xl mx-auto">
+                <div class="bg-gray-200 dark:bg-gray-700 rounded-xl h-64 flex items-center justify-center">
+                    <div class="text-center">
+                        <i class="bi bi-geo-alt text-4xl text-gray-400 mb-2"></i>
+                        <p class="text-gray-500">123 Learning Street, Education City, EC 12345</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-400 py-8">
+        <div class="container mx-auto px-4 text-center">
+            <p>&copy; 2024 EduVerse. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <div id="toast" class="fixed bottom-4 right-4 z-50 hidden">
+        <div class="bg-gray-900 text-white px-6 py-3 rounded-lg shadow-lg"><span id="toastMessage"></span></div>
+    </div>
+
+    <script>
+        // Theme toggle
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+        document.getElementById('themeToggle')?.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+        });
+
+        // Form submission
+        document.getElementById('contactForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="bi bi-hourglass-split mr-2"></i>Sending...';
+
+            // Simulate API call
+            await new Promise(resolve => setTimeout(resolve, 1500));
+
+            document.getElementById('contactForm').classList.add('hidden');
+            document.getElementById('successMessage').classList.remove('hidden');
+        });
+    </script>
+</body>
+</html>

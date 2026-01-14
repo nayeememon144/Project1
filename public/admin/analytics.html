@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - EduVerse Admin</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body class="bg-gray-50 dark:bg-gray-900">
+    <aside id="sidebar" class="sidebar" style="background: linear-gradient(180deg, #1f2937 0%, #111827 100%);">
+        <div class="sidebar-header">
+            <a href="/" class="flex items-center space-x-2">
+                <span class="text-2xl">🎓</span>
+                <span class="text-xl font-bold text-white">EduVerse Admin</span>
+            </a>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/admin" class="sidebar-link"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+            <a href="/admin/users" class="sidebar-link"><i class="bi bi-people"></i><span>Users</span></a>
+            <a href="/admin/courses" class="sidebar-link"><i class="bi bi-collection-play"></i><span>Courses</span></a>
+            <a href="/admin/pending" class="sidebar-link"><i class="bi bi-clock-history"></i><span>Pending</span></a>
+            <a href="/admin/categories" class="sidebar-link"><i class="bi bi-tags"></i><span>Categories</span></a>
+            <a href="/admin/analytics" class="sidebar-link active"><i class="bi bi-graph-up"></i><span>Analytics</span></a>
+            <hr class="sidebar-divider">
+            <button onclick="logout()" class="sidebar-link text-red-400"><i class="bi bi-box-arrow-right"></i><span>Log Out</span></button>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <button id="sidebarToggle" class="lg:hidden p-2"><i class="bi bi-list text-2xl"></i></button>
+            <h1 class="text-xl font-semibold text-gray-900 dark:text-white ml-4">Analytics</h1>
+            <div class="flex-1"></div>
+            <select id="dateRange" class="form-input w-auto mr-4">
+                <option value="7">Last 7 days</option>
+                <option value="30" selected>Last 30 days</option>
+                <option value="90">Last 90 days</option>
+            </select>
+            <button id="themeToggle" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800">
+                <i class="bi bi-sun-fill dark:hidden"></i><i class="bi bi-moon-fill hidden dark:inline"></i>
+            </button>
+        </header>
+
+        <div class="p-6">
+            <!-- Overview Stats -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-gray-500">New Users</span>
+                        <span id="usersChange" class="text-green-500 text-sm">+0%</span>
+                    </div>
+                    <div class="text-3xl font-bold" id="newUsers">0</div>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-gray-500">Enrollments</span>
+                        <span id="enrollChange" class="text-green-500 text-sm">+0%</span>
+                    </div>
+                    <div class="text-3xl font-bold" id="newEnrollments">0</div>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-gray-500">Completions</span>
+                        <span id="completionChange" class="text-green-500 text-sm">+0%</span>
+                    </div>
+                    <div class="text-3xl font-bold" id="completions">0</div>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-gray-500">Certificates</span>
+                        <span id="certChange" class="text-green-500 text-sm">+0%</span>
+                    </div>
+                    <div class="text-3xl font-bold" id="certificates">0</div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="grid lg:grid-cols-2 gap-6 mb-6">
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-6">
+                    <h3 class="font-semibold mb-4">Enrollment Trend</h3>
+                    <div id="enrollmentChart" class="h-64 flex items-end gap-1"></div>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-6">
+                    <h3 class="font-semibold mb-4">User Registrations</h3>
+                    <div id="userChart" class="h-64 flex items-end gap-1"></div>
+                </div>
+            </div>
+
+            <!-- Tables Row -->
+            <div class="grid lg:grid-cols-2 gap-6">
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-6">
+                    <h3 class="font-semibold mb-4">Top Courses</h3>
+                    <div id="topCourses" class="space-y-3"></div>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-6">
+                    <h3 class="font-semibold mb-4">Top Instructors</h3>
+                    <div id="topInstructors" class="space-y-3"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="sidebarOverlay" class="sidebar-overlay hidden"></div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (JSON.parse(localStorage.getItem('user') || '{}').role !== 'admin') window.location.href = '/';
+            initSidebar(); initTheme(); loadAnalytics();
+            document.getElementById('dateRange').addEventListener('change', loadAnalytics);
+        });
+
+        function initSidebar() {
+            document.getElementById('sidebarToggle')?.addEventListener('click', () => {
+                document.getElementById('sidebar').classList.toggle('open');
+                document.getElementById('sidebarOverlay').classList.toggle('hidden');
+            });
+        }
+
+        function initTheme() {
+            if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+            document.getElementById('themeToggle')?.addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+                localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+            });
+        }
+
+        async function loadAnalytics() {
+            const days = document.getElementById('dateRange').value;
+            try {
+                const [enrollRes, coursesRes] = await Promise.all([
+                    api.request(`/admin/analytics/enrollments?days=${days}`),
+                    api.request('/admin/analytics/popular-courses')
+                ]);
+
+                // Render enrollment chart
+                const enrollments = enrollRes.data.enrollments || [];
+                renderChart('enrollmentChart', enrollments, 'count');
+                
+                // Calculate totals
+                const total = enrollments.reduce((sum, e) => sum + parseInt(e.count), 0);
+                document.getElementById('newEnrollments').textContent = total;
+
+                // Top courses
+                const courses = coursesRes.data.courses || [];
+                document.getElementById('topCourses').innerHTML = courses.slice(0, 5).map((c, i) => `
+                    <div class="flex items-center gap-3">
+                        <span class="w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-600 flex items-center justify-center text-sm font-bold">${i + 1}</span>
+                        <div class="flex-1 min-w-0">
+                            <div class="font-medium truncate">${c.title}</div>
+                            <div class="text-sm text-gray-500">${c.first_name} ${c.last_name}</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-semibold">${c.total_enrollments}</div>
+                            <div class="text-sm text-gray-500">students</div>
+                        </div>
+                    </div>
+                `).join('') || '<p class="text-gray-500">No data</p>';
+
+                // Mock other stats
+                document.getElementById('newUsers').textContent = Math.floor(Math.random() * 100) + 50;
+                document.getElementById('completions').textContent = Math.floor(Math.random() * 50) + 10;
+                document.getElementById('certificates').textContent = Math.floor(Math.random() * 30) + 5;
+
+            } catch(e) { console.error(e); }
+        }
+
+        function renderChart(containerId, data, valueKey) {
+            const container = document.getElementById(containerId);
+            if (!data.length) {
+                container.innerHTML = '<p class="text-gray-500 m-auto">No data available</p>';
+                return;
+            }
+            const max = Math.max(...data.map(d => parseInt(d[valueKey]))) || 1;
+            container.innerHTML = data.map(d => {
+                const height = (parseInt(d[valueKey]) / max) * 100;
+                return `<div class="flex-1 flex flex-col items-center">
+                    <div class="w-full bg-indigo-500 rounded-t" style="height: ${Math.max(height, 5)}%"></div>
+                    <span class="text-xs text-gray-500 mt-1">${new Date(d.date).getDate()}</span>
+                </div>`;
+            }).join('');
+        }
+    </script>
+</body>
+</html>

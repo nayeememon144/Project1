@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Courses - EduVerse</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/components.css">
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <a href="/" class="flex items-center space-x-2">
+                    <span class="text-2xl">🎓</span>
+                    <span class="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">EduVerse</span>
+                </a>
+                <div class="hidden md:flex flex-1 max-w-xl mx-8">
+                    <div class="relative w-full">
+                        <input type="text" id="searchInput" placeholder="Search courses..." class="w-full pl-10 pr-4 py-2 rounded-full border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="themeToggle" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800">
+                        <i class="bi bi-sun-fill dark:hidden"></i>
+                        <i class="bi bi-moon-fill hidden dark:inline"></i>
+                    </button>
+                    <a href="/dashboard" class="btn-primary btn-sm">Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-8">
+        <div class="flex flex-col lg:flex-row gap-8">
+            <!-- Sidebar Filters -->
+            <aside class="lg:w-64 flex-shrink-0">
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-6 sticky top-24">
+                    <h3 class="font-semibold mb-4">Filters</h3>
+                    
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium mb-2">Category</label>
+                        <select id="categoryFilter" class="form-input">
+                            <option value="">All Categories</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium mb-2">Difficulty</label>
+                        <div class="space-y-2">
+                            <label class="flex items-center"><input type="checkbox" value="beginner" class="difficulty-filter mr-2"> Beginner</label>
+                            <label class="flex items-center"><input type="checkbox" value="intermediate" class="difficulty-filter mr-2"> Intermediate</label>
+                            <label class="flex items-center"><input type="checkbox" value="advanced" class="difficulty-filter mr-2"> Advanced</label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium mb-2">Price</label>
+                        <div class="space-y-2">
+                            <label class="flex items-center"><input type="radio" name="price" value="" class="mr-2" checked> All</label>
+                            <label class="flex items-center"><input type="radio" name="price" value="free" class="mr-2"> Free</label>
+                            <label class="flex items-center"><input type="radio" name="price" value="paid" class="mr-2"> Paid</label>
+                        </div>
+                    </div>
+                    
+                    <button onclick="clearFilters()" class="btn-secondary w-full">Clear Filters</button>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="flex-1">
+                <div class="flex flex-col md:flex-row md:items-center justify-between mb-6">
+                    <div>
+                        <h1 class="text-2xl font-bold">Browse Courses</h1>
+                        <p id="resultCount" class="text-gray-500">Loading...</p>
+                    </div>
+                    <div class="flex items-center gap-3 mt-4 md:mt-0">
+                        <label class="text-sm text-gray-500">Sort by:</label>
+                        <select id="sortSelect" class="form-input py-2">
+                            <option value="newest">Newest</option>
+                            <option value="popular">Most Popular</option>
+                            <option value="rating">Highest Rated</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="coursesGrid" class="grid md:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+                
+                <div id="pagination" class="flex justify-center gap-2 mt-8"></div>
+            </main>
+        </div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/courses.js"></script>
+</body>
+</html>

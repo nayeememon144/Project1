@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instructor Dashboard - EduVerse</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body class="bg-gray-50 dark:bg-gray-900">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <a href="/" class="flex items-center space-x-2">
+                <span class="text-2xl">🎓</span>
+                <span class="text-xl font-bold text-white">EduVerse</span>
+            </a>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/instructor" class="sidebar-link active"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+            <a href="/instructor/courses" class="sidebar-link"><i class="bi bi-collection-play"></i><span>My Courses</span></a>
+            <a href="/instructor/create-course" class="sidebar-link"><i class="bi bi-plus-circle"></i><span>Create Course</span></a>
+            <a href="/instructor/students" class="sidebar-link"><i class="bi bi-people"></i><span>Students</span></a>
+            <a href="/instructor/analytics" class="sidebar-link"><i class="bi bi-graph-up"></i><span>Analytics</span></a>
+            <a href="/instructor/earnings" class="sidebar-link"><i class="bi bi-wallet2"></i><span>Earnings</span></a>
+            <hr class="sidebar-divider">
+            <a href="/instructor/settings" class="sidebar-link"><i class="bi bi-gear"></i><span>Settings</span></a>
+            <button onclick="logout()" class="sidebar-link text-red-400"><i class="bi bi-box-arrow-right"></i><span>Log Out</span></button>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="topbar">
+            <button id="sidebarToggle" class="lg:hidden p-2"><i class="bi bi-list text-2xl"></i></button>
+            <h1 class="text-xl font-semibold text-gray-900 dark:text-white ml-4">Instructor Dashboard</h1>
+            <div class="flex-1"></div>
+            <button id="themeToggle" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800">
+                <i class="bi bi-sun-fill dark:hidden"></i><i class="bi bi-moon-fill hidden dark:inline"></i>
+            </button>
+            <div class="flex items-center space-x-3 ml-4">
+                <img id="headerAvatar" src="/images/default-avatar.svg" alt="Avatar" class="w-10 h-10 rounded-full">
+                <span id="headerName" class="font-medium text-gray-900 dark:text-white hidden md:block"></span>
+            </div>
+        </header>
+
+        <div class="p-6">
+            <!-- Stats -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                <div class="instructor-stat-card">
+                    <div class="text-3xl font-bold" id="totalCourses">0</div>
+                    <div class="text-indigo-100">Total Courses</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon bg-green-100 text-green-600"><i class="bi bi-people"></i></div>
+                    <div class="stat-value" id="totalStudents">0</div>
+                    <div class="stat-label">Total Students</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon bg-yellow-100 text-yellow-600"><i class="bi bi-star"></i></div>
+                    <div class="stat-value" id="avgRating">0.0</div>
+                    <div class="stat-label">Avg Rating</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon bg-purple-100 text-purple-600"><i class="bi bi-currency-dollar"></i></div>
+                    <div class="stat-value" id="totalEarnings">$0</div>
+                    <div class="stat-label">Earnings</div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="grid md:grid-cols-3 gap-4 mb-8">
+                <a href="/instructor/create-course" class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl p-6 hover:shadow-lg transition-shadow">
+                    <i class="bi bi-plus-circle text-3xl mb-3"></i>
+                    <h3 class="text-lg font-semibold">Create New Course</h3>
+                    <p class="text-indigo-100 text-sm">Start building your next course</p>
+                </a>
+                <a href="/instructor/courses" class="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
+                    <i class="bi bi-collection-play text-3xl text-indigo-600 mb-3"></i>
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Manage Courses</h3>
+                    <p class="text-gray-500 text-sm">Edit lessons, quizzes, and content</p>
+                </a>
+                <a href="/instructor/analytics" class="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
+                    <i class="bi bi-graph-up text-3xl text-green-600 mb-3"></i>
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">View Analytics</h3>
+                    <p class="text-gray-500 text-sm">Track student progress and engagement</p>
+                </a>
+            </div>
+
+            <!-- My Courses -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white">My Courses</h2>
+                    <a href="/instructor/courses" class="text-indigo-600 text-sm hover:underline">View All</a>
+                </div>
+                <div id="instructorCourses" class="space-y-4">
+                    <!-- Courses loaded dynamically -->
+                </div>
+            </div>
+
+            <!-- Recent Enrollments -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Recent Enrollments</h2>
+                <div id="recentEnrollments" class="overflow-x-auto">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Student</th><th>Course</th><th>Date</th><th>Progress</th></tr>
+                        </thead>
+                        <tbody id="enrollmentsTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="sidebarOverlay" class="sidebar-overlay hidden"></div>
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/instructor.js"></script>
+</body>
+</html>

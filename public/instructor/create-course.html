@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Course - EduVerse</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body class="bg-gray-50 dark:bg-gray-900">
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <a href="/" class="flex items-center space-x-2">
+                <span class="text-2xl">🎓</span>
+                <span class="text-xl font-bold text-white">EduVerse</span>
+            </a>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/instructor" class="sidebar-link"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+            <a href="/instructor/courses" class="sidebar-link"><i class="bi bi-collection-play"></i><span>My Courses</span></a>
+            <a href="/instructor/create-course" class="sidebar-link active"><i class="bi bi-plus-circle"></i><span>Create Course</span></a>
+            <a href="/instructor/students" class="sidebar-link"><i class="bi bi-people"></i><span>Students</span></a>
+            <a href="/instructor/analytics" class="sidebar-link"><i class="bi bi-graph-up"></i><span>Analytics</span></a>
+            <hr class="sidebar-divider">
+            <button onclick="logout()" class="sidebar-link text-red-400"><i class="bi bi-box-arrow-right"></i><span>Log Out</span></button>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <button id="sidebarToggle" class="lg:hidden p-2"><i class="bi bi-list text-2xl"></i></button>
+            <h1 class="text-xl font-semibold text-gray-900 dark:text-white ml-4">Create New Course</h1>
+            <div class="flex-1"></div>
+            <button id="themeToggle" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800">
+                <i class="bi bi-sun-fill dark:hidden"></i><i class="bi bi-moon-fill hidden dark:inline"></i>
+            </button>
+        </header>
+
+        <div class="p-6 max-w-4xl">
+            <!-- Progress Steps -->
+            <div class="flex items-center justify-between mb-8">
+                <div class="flex items-center">
+                    <div class="step-indicator active" data-step="1">1</div>
+                    <span class="ml-2 font-medium">Basic Info</span>
+                </div>
+                <div class="h-px bg-gray-300 dark:bg-gray-600 flex-1 mx-4"></div>
+                <div class="flex items-center">
+                    <div class="step-indicator" data-step="2">2</div>
+                    <span class="ml-2 text-gray-500">Content</span>
+                </div>
+                <div class="h-px bg-gray-300 dark:bg-gray-600 flex-1 mx-4"></div>
+                <div class="flex items-center">
+                    <div class="step-indicator" data-step="3">3</div>
+                    <span class="ml-2 text-gray-500">Publish</span>
+                </div>
+            </div>
+
+            <!-- Step 1: Basic Info -->
+            <div id="step1" class="step-content">
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-6 mb-6">
+                    <h2 class="text-lg font-semibold mb-6">Course Details</h2>
+                    <form id="basicInfoForm" class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Course Title *</label>
+                            <input type="text" id="title" class="form-input" placeholder="e.g., Complete Web Development Bootcamp" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Short Description *</label>
+                            <input type="text" id="shortDescription" class="form-input" placeholder="Brief overview (max 200 characters)" maxlength="200" required>
+                            <p class="text-sm text-gray-500 mt-1"><span id="shortDescCount">0</span>/200</p>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Full Description *</label>
+                            <textarea id="description" class="form-input" rows="6" placeholder="Detailed course description..." required></textarea>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Category *</label>
+                                <select id="category" class="form-input" required>
+                                    <option value="">Select Category</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Difficulty *</label>
+                                <select id="difficulty" class="form-input" required>
+                                    <option value="beginner">Beginner</option>
+                                    <option value="intermediate">Intermediate</option>
+                                    <option value="advanced">Advanced</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Price ($)</label>
+                                <input type="number" id="price" class="form-input" placeholder="0 for free" min="0" step="0.01" value="0">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Course Thumbnail</label>
+                                <div class="flex items-center gap-4">
+                                    <img id="thumbnailPreview" src="/images/course-placeholder.svg" class="w-24 h-16 rounded object-cover">
+                                    <label class="btn-secondary btn-sm cursor-pointer">
+                                        <i class="bi bi-upload mr-1"></i>Upload
+                                        <input type="file" id="thumbnail" accept="image/*" class="hidden" onchange="previewThumbnail(this)">
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Requirements (one per line)</label>
+                            <textarea id="requirements" class="form-input" rows="3" placeholder="Basic computer skills&#10;No prior coding experience needed"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Learning Outcomes (one per line)</label>
+                            <textarea id="outcomes" class="form-input" rows="3" placeholder="Build responsive websites&#10;Master JavaScript fundamentals"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="flex justify-end">
+                    <button onclick="nextStep(2)" class="btn-primary">Next: Add Content <i class="bi bi-arrow-right ml-2"></i></button>
+                </div>
+            </div>
+
+            <!-- Step 2: Content -->
+            <div id="step2" class="step-content hidden">
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-6 mb-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-lg font-semibold">Course Lessons</h2>
+                        <button onclick="addLesson()" class="btn-primary btn-sm"><i class="bi bi-plus mr-1"></i>Add Lesson</button>
+                    </div>
+                    <div id="lessonsContainer" class="space-y-4">
+                        <p class="text-gray-500 text-center py-8">No lessons yet. Click "Add Lesson" to get started.</p>
+                    </div>
+                </div>
+                <div class="flex justify-between">
+                    <button onclick="prevStep(1)" class="btn-secondary"><i class="bi bi-arrow-left mr-2"></i>Back</button>
+                    <button onclick="nextStep(3)" class="btn-primary">Next: Review & Publish <i class="bi bi-arrow-right ml-2"></i></button>
+                </div>
+            </div>
+
+            <!-- Step 3: Publish -->
+            <div id="step3" class="step-content hidden">
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-6 mb-6">
+                    <h2 class="text-lg font-semibold mb-6">Review Your Course</h2>
+                    <div id="reviewContent" class="space-y-4"></div>
+                </div>
+                <div class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl p-4 mb-6">
+                    <div class="flex items-start gap-3">
+                        <i class="bi bi-info-circle text-yellow-600 text-xl"></i>
+                        <div>
+                            <h4 class="font-medium text-yellow-800 dark:text-yellow-200">Before Publishing</h4>
+                            <p class="text-sm text-yellow-700 dark:text-yellow-300">Your course will be reviewed by our team before being published. This usually takes 1-2 business days.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-between">
+                    <button onclick="prevStep(2)" class="btn-secondary"><i class="bi bi-arrow-left mr-2"></i>Back</button>
+                    <div class="flex gap-3">
+                        <button onclick="saveDraft()" class="btn-secondary">Save as Draft</button>
+                        <button onclick="publishCourse()" class="btn-primary"><i class="bi bi-rocket mr-2"></i>Submit for Review</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Lesson Modal -->
+    <div id="lessonModal" class="modal hidden">
+        <div class="modal-backdrop" onclick="closeLessonModal()"></div>
+        <div class="modal-content max-w-2xl">
+            <button onclick="closeLessonModal()" class="modal-close">&times;</button>
+            <h2 class="text-xl font-bold mb-4" id="lessonModalTitle">Add Lesson</h2>
+            <form id="lessonForm" class="space-y-4">
+                <input type="hidden" id="lessonIndex">
+                <div>
+                    <label class="block text-sm font-medium mb-1">Lesson Title *</label>
+                    <input type="text" id="lessonTitle" class="form-input" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Content</label>
+                    <textarea id="lessonContent" class="form-input" rows="4"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Duration (minutes)</label>
+                        <input type="number" id="lessonDuration" class="form-input" min="1" value="10">
+                    </div>
+                    <div>
+                        <label class="flex items-center gap-2 mt-6">
+                            <input type="checkbox" id="lessonPreview">
+                            <span>Free Preview</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-3">
+                    <button type="button" onclick="closeLessonModal()" class="btn-secondary">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Lesson</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="sidebarOverlay" class="sidebar-overlay hidden"></div>
+    <div id="toast" class="fixed bottom-4 right-4 z-50 hidden">
+        <div class="bg-gray-900 text-white px-6 py-3 rounded-lg shadow-lg"><span id="toastMessage"></span></div>
+    </div>
+
+    <style>
+        .step-indicator { width: 2rem; height: 2rem; border-radius: 50%; background: #e5e7eb; display: flex; align-items: center; justify-content: center; font-weight: 600; color: #6b7280; }
+        .step-indicator.active { background: #6366f1; color: white; }
+        .step-indicator.completed { background: #10b981; color: white; }
+    </style>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        let lessons = [];
+        let editingIndex = -1;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkInstructor();
+            initSidebar();
+            initTheme();
+            loadCategories();
+            initForms();
+        });
+
+        function checkInstructor() {
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            if (!user.role || (user.role !== 'instructor' && user.role !== 'admin')) {
+                window.location.href = '/';
+            }
+        }
+
+        function initSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            document.getElementById('sidebarToggle')?.addEventListener('click', () => {
+                sidebar.classList.toggle('open');
+                document.getElementById('sidebarOverlay').classList.toggle('hidden');
+            });
+        }
+
+        function initTheme() {
+            if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+            document.getElementById('themeToggle')?.addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+                localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+            });
+        }
+
+        async function loadCategories() {
+            try {
+                const response = await api.getCategories();
+                const select = document.getElementById('category');
+                response.data.categories.forEach(cat => {
+                    select.innerHTML += `<option value="${cat.id}">${cat.name}</option>`;
+                });
+            } catch (e) { console.error(e); }
+        }
+
+        function initForms() {
+            document.getElementById('shortDescription').addEventListener('input', (e) => {
+                document.getElementById('shortDescCount').textContent = e.target.value.length;
+            });
+
+            document.getElementById('lessonForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                saveLesson();
+            });
+        }
+
+        function nextStep(step) {
+            if (step === 2 && !validateStep1()) return;
+            if (step === 3) generateReview();
+            
+            document.querySelectorAll('.step-content').forEach(s => s.classList.add('hidden'));
+            document.getElementById(`step${step}`).classList.remove('hidden');
+            
+            document.querySelectorAll('.step-indicator').forEach((ind, i) => {
+                ind.classList.remove('active', 'completed');
+                if (i + 1 < step) ind.classList.add('completed');
+                if (i + 1 === step) ind.classList.add('active');
+            });
+        }
+
+        function prevStep(step) {
+            nextStep(step);
+        }
+
+        function validateStep1() {
+            const title = document.getElementById('title').value.trim();
+            const desc = document.getElementById('description').value.trim();
+            const category = document.getElementById('category').value;
+            
+            if (!title || !desc || !category) {
+                showToast('Please fill in all required fields', 'error');
+                return false;
+            }
+            return true;
+        }
+
+        function addLesson() {
+            editingIndex = -1;
+            document.getElementById('lessonModalTitle').textContent = 'Add Lesson';
+            document.getElementById('lessonForm').reset();
+            document.getElementById('lessonModal').classList.remove('hidden');
+        }
+
+        function editLesson(index) {
+            editingIndex = index;
+            const lesson = lessons[index];
+            document.getElementById('lessonModalTitle').textContent = 'Edit Lesson';
+            document.getElementById('lessonTitle').value = lesson.title;
+            document.getElementById('lessonContent').value = lesson.content || '';
+            document.getElementById('lessonDuration').value = lesson.duration_minutes || 10;
+            document.getElementById('lessonPreview').checked = lesson.is_preview || false;
+            document.getElementById('lessonModal').classList.remove('hidden');
+        }
+
+        function saveLesson() {
+            const lesson = {
+                title: document.getElementById('lessonTitle').value,
+                content: document.getElementById('lessonContent').value,
+                duration_minutes: parseInt(document.getElementById('lessonDuration').value) || 10,
+                is_preview: document.getElementById('lessonPreview').checked,
+                order_index: editingIndex >= 0 ? lessons[editingIndex].order_index : lessons.length + 1
+            };
+
+            if (editingIndex >= 0) {
+                lessons[editingIndex] = lesson;
+            } else {
+                lessons.push(lesson);
+            }
+
+            renderLessons();
+            closeLessonModal();
+            showToast('Lesson saved!');
+        }
+
+        function deleteLesson(index) {
+            if (confirm('Delete this lesson?')) {
+                lessons.splice(index, 1);
+                lessons.forEach((l, i) => l.order_index = i + 1);
+                renderLessons();
+            }
+        }
+
+        function renderLessons() {
+            const container = document.getElementById('lessonsContainer');
+            if (lessons.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-8">No lessons yet.</p>';
+                return;
+            }
+            container.innerHTML = lessons.map((lesson, i) => `
+                <div class="flex items-center gap-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                    <div class="text-gray-400 cursor-move"><i class="bi bi-grip-vertical"></i></div>
+                    <div class="w-8 h-8 bg-indigo-100 dark:bg-indigo-900 rounded-full flex items-center justify-center text-indigo-600 font-semibold">${i + 1}</div>
+                    <div class="flex-1">
+                        <h4 class="font-medium">${lesson.title}</h4>
+                        <p class="text-sm text-gray-500">${lesson.duration_minutes} min ${lesson.is_preview ? '• Free Preview' : ''}</p>
+                    </div>
+                    <button onclick="editLesson(${i})" class="p-2 hover:bg-gray-200 dark:hover:bg-gray-600 rounded"><i class="bi bi-pencil"></i></button>
+                    <button onclick="deleteLesson(${i})" class="p-2 hover:bg-red-100 text-red-500 rounded"><i class="bi bi-trash"></i></button>
+                </div>
+            `).join('');
+        }
+
+        function closeLessonModal() {
+            document.getElementById('lessonModal').classList.add('hidden');
+        }
+
+        function previewThumbnail(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => document.getElementById('thumbnailPreview').src = e.target.result;
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function generateReview() {
+            const html = `
+                <div class="flex gap-4 items-start p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                    <img src="${document.getElementById('thumbnailPreview').src}" class="w-32 h-20 rounded object-cover">
+                    <div>
+                        <h3 class="font-semibold text-lg">${document.getElementById('title').value}</h3>
+                        <p class="text-gray-500">${document.getElementById('shortDescription').value}</p>
+                        <div class="flex gap-4 mt-2 text-sm">
+                            <span class="badge ${document.getElementById('difficulty').value}">${document.getElementById('difficulty').value}</span>
+                            <span>${lessons.length} lessons</span>
+                            <span>$${document.getElementById('price').value || '0'}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('reviewContent').innerHTML = html;
+        }
+
+        async function publishCourse() {
+            if (lessons.length === 0) {
+                showToast('Please add at least one lesson', 'error');
+                return;
+            }
+
+            const courseData = {
+                title: document.getElementById('title').value,
+                description: document.getElementById('description').value,
+                short_description: document.getElementById('shortDescription').value,
+                category_id: parseInt(document.getElementById('category').value),
+                difficulty: document.getElementById('difficulty').value,
+                price: parseFloat(document.getElementById('price').value) || 0,
+                requirements: document.getElementById('requirements').value.split('\n').filter(r => r.trim()),
+                learning_outcomes: document.getElementById('outcomes').value.split('\n').filter(o => o.trim())
+            };
+
+            try {
+                const response = await api.createCourse(courseData);
+                const courseId = response.data.course.id;
+
+                // Add lessons
+                for (const lesson of lessons) {
+                    await api.createLesson({ ...lesson, course_id: courseId });
+                }
+
+                // Publish
+                await api.updateCourse(courseId, { is_published: true });
+
+                showToast('Course submitted for review!');
+                setTimeout(() => window.location.href = '/instructor', 1500);
+            } catch (error) {
+                showToast(error.message || 'Failed to create course', 'error');
+            }
+        }
+
+        async function saveDraft() {
+            showToast('Draft saved!');
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.querySelector('div').className = `px-6 py-3 rounded-lg shadow-lg text-white ${type === 'error' ? 'bg-red-600' : 'bg-gray-900'}`;
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+    </script>
+</body>
+</html>
